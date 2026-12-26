@@ -1,0 +1,2713 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FPBrowser · 浏览器窗口</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E66FF'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='14' fill='white'%3EFP%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.0.19" />
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icon-library" aria-hidden="true">
+    <symbol id="i-window" viewBox="0 0 16 16"><path d="M2 3h12v10H2z M2 6h12 M5 6v7"/></symbol>
+    <symbol id="i-os-win" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M1 3l5.6-.8v5.3H1zm6.6-1L15 1v6.5H7.6zM1 8.5h5.6v5.3L1 13zm6.6 0H15V15l-7.4-1z"/></symbol>
+    <symbol id="i-os-mac" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M11.5.7C11.6 2.5 10 4 8.2 4c0-1.7 1.5-3.2 3.3-3.3ZM14 5.5c-2.6 1.6-2.4 4.7.3 6-.7 1.7-1.9 3.7-3.3 3.7-1 0-1.6-.6-2.7-.6-1 0-1.8.6-2.7.6C3.8 15.2 1.8 11 1.8 8.3c0-2.6 1.7-4.3 3.9-4.3 1 0 1.9.7 2.6.7 1.1 0 3.5-1.9 5.7.8Z"/></symbol>
+    <symbol id="i-os-linux" viewBox="0 0 16 16"><path d="M4 12c-1-2 1.3-4.5 1.3-6.4C5.3 3 6 1.4 8 1.4s2.7 1.6 2.7 4.2C10.7 7.5 13 10 12 12M7 5h.1M9 5h.1M7 6.7l1 .6 1-.6M5 11l-3 2 4 1.4 1-1.6h2l1 1.6 4-1.4-3-2" stroke-width="1.3"/></symbol>
+    <symbol id="i-group" viewBox="0 0 16 16"><path d="M1.5 3h5l1.5 2h6.5v8h-13z"/></symbol>
+    <symbol id="i-proxy" viewBox="0 0 16 16"><path d="M2 5h12l-3-3 M14 11H2l3 3"/></symbol>
+    <symbol id="i-route" viewBox="0 0 16 16"><path d="M2 2h4v4H2z M10 10h4v4h-4z M6 4h4a2 2 0 0 1 2 2v1 M10 12H6a2 2 0 0 1-2-2V9"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 16 16"><path d="M2 2h4.5v4.5H2z M9.5 2H14v4.5H9.5z M2 9.5h4.5V14H2z M9.5 9.5H14V14H9.5z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 16 16"><path d="M3.5 2h9v12L8 11l-4.5 3z"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 16 16"><path d="M2 2h9v3 M2 2v8h3 M6 6h8v7H6z M8 10h4m-2-2 2 2-2 2"/></symbol>
+    <symbol id="i-workflow" viewBox="0 0 16 16"><path d="M2 2h4v4H2z M10 2h4v4h-4z M6 4h4 M8 6v4 M6 10h4v4H6z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 16 16"><path d="M5 4 1.5 8 5 12 M11 4l3.5 4-3.5 4 M9 2 7 14"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 16 16"><path d="M2 4h2m4 0h6 M2 12h6m4 0h2 M8 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M12 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 16 16"><path d="M2 4h12M6 4V2h4v2M3.5 4l.8 10h7.4l.8-10M6.5 7v4m3-4v4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 16 16"><path d="M14 9A6 6 0 0 1 7 2a6.1 6.1 0 1 0 7 7z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 16 16"><path d="M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M8 1v1m0 12v1M1 8h1m12 0h1M3 3l.8.8m8.4 8.4.8.8M3 13l.8-.8m8.4-8.4.8-.8"/></symbol>
+    <symbol id="i-key" viewBox="0 0 16 16"><path d="M8 6a3.4 3.4 0 1 1-6.8 0A3.4 3.4 0 0 1 8 6z M7 8.5l6 6m-2-2 2-2"/></symbol>
+    <symbol id="i-record" viewBox="0 0 16 16"><path d="M14 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0 M10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 16 16"><path d="M6 4h8M6 8h8M6 12h8M2 4h.5M2 8h.5M2 12h.5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 16 16"><path d="M2 2h12v12H2zM2 8h12M8 2v12"/></symbol>
+    <symbol id="i-memory" viewBox="0 0 16 16"><path d="M2 4h12v8H2z M4 2v2m4-2v2m4-2v2M4 12v2m4-2v2m4-2v2 M5 7v2m3-2v2m3-2v2"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 16 16"><path d="M3 3h10v10H3z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 16 16"><path d="M13.5 6A5.7 5.7 0 1 0 13 11 M13.5 2v4h-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 2v12 M2 8h12"/></symbol>
+    <symbol id="i-transfer" viewBox="0 0 16 16"><path d="M5 14V2L2 5m9-3v12l3-3"/></symbol>
+    <symbol id="i-box" viewBox="0 0 16 16"><path d="M2 4.5 8 1.5l6 3v7l-6 3-6-3z M2 4.5l6 3 6-3 M8 7.5v7"/></symbol>
+    <symbol id="i-columns" viewBox="0 0 16 16"><path d="M2 2.5h12v11H2z M6 2.5v11 M10 2.5v11"/></symbol>
+    <symbol id="i-rows" viewBox="0 0 16 16"><path d="M2 3h12M2 8h12M2 13h12"/></symbol>
+    <symbol id="i-find" viewBox="0 0 16 16"><path d="M11.5 7a4.8 4.8 0 1 1-9.6 0 4.8 4.8 0 0 1 9.6 0 M10.5 10.5l3.5 3.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M3 3l10 10M3 13 13 3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 16 16"><path d="M6 6h8v8H6z M10 3V2H2v8h1"/></symbol>
+    <symbol id="i-more" viewBox="0 0 16 16"><path d="M2.5 8H3M7.75 8h.5M13 8h.5"/></symbol>
+    <symbol id="i-wall" viewBox="0 0 16 16"><rect x="1" y="1.5" width="14" height="10" rx="1.5"/><path d="M8 2v9M1 6.5h14M8 12v2.5M5 14.5h6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 16 16"><path d="M8 2h6v6 M14 2 7 9 M5 3H2v11h11v-3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M4 2.5 13 8l-9 5.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16"><path d="M5 3v10m6-10v10"/></symbol>
+    <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 14V2M3 7l5-5 5 5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2v12m-5-5 5 5 5-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 16 16"><path d="M2 11v3h12v-3 M8 2v8M4 6l4 4 4-4"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 16 16"><path d="M8 1.5 15 14H1z M8 6v3m0 2v.3"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 16 16"><path d="M2 14l3.5-.8L14 4.7 11.3 2 2.8 10.5zM9.5 4l2.5 2.5"/></symbol>
+  </svg>
+  <div class="app-shell">
+    <!-- Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">FP</div>
+        <div class="brand-title">FPBrowser</div>
+        <span class="brand-sub">2.0.0</span>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <div class="nav-group-title">浏览器</div>
+        <button class="nav-item active" aria-current="page" data-view="profiles">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-window"/></svg>
+          <span class="nav-label">浏览器窗口</span>
+          <span class="nav-badge" id="badge-profiles">0</span>
+        </button>
+        <button class="nav-item" data-view="groups">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-group"/></svg>
+          <span class="nav-label">分组管理</span>
+          <span class="nav-badge" id="badge-groups">0</span>
+        </button>
+
+        <div class="nav-group-title">网络</div>
+        <button class="nav-item" data-view="proxies">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-proxy"/></svg>
+          <span class="nav-label">代理管理</span>
+          <span class="nav-badge" id="badge-proxies">0</span>
+        </button>
+        <button class="nav-item" data-view="clash">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-route"/></svg>
+          <span class="nav-label">路由订阅</span>
+          <span class="nav-badge" id="badge-clash">0</span>
+        </button>
+
+        <div class="nav-group-title">工具</div>
+        <button class="nav-item" data-view="extensions">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-apps"/></svg>
+          <span class="nav-label">应用中心</span>
+          <span class="nav-badge" id="badge-extensions">0</span>
+        </button>
+        <button class="nav-item" data-view="bookmarks">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-bookmark"/></svg>
+          <span class="nav-label">书签与凭据</span>
+          <span class="nav-badge" id="badge-bookmarks">0</span>
+        </button>
+        <button class="nav-item" data-view="sync">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-sync"/></svg>
+          <span class="nav-label">窗口同步</span>
+          <span class="nav-badge" id="badge-sync">空闲</span>
+        </button>
+        <button class="nav-item" data-view="rpa">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-workflow"/></svg>
+          <span class="nav-label">RPA 自动化</span>
+          <span class="nav-badge" id="badge-rpa">0</span>
+        </button>
+
+        <div class="nav-group-title">系统</div>
+        <button class="nav-item" data-view="ai">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-code"/></svg>
+          <span class="nav-label">AI 任务台与 API</span>
+          <span class="nav-badge accent" id="badge-running">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-settings"/></svg>
+          <span class="nav-label">全局设置</span>
+          <span class="nav-badge" id="badge-kernels">1</span>
+        </button>
+        <button class="nav-item" data-view="recycle">
+          <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-trash"/></svg>
+          <span class="nav-label">回收站</span>
+          <span class="nav-badge" id="badge-recycle">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">已创建环境 <b id="stat-total"><span id="kpi-total">0</span></b></div>
+        <progress id="engine-health" value="0" max="2" aria-label="内核与路由组件就绪数" title="内核与路由组件就绪情况"></progress>
+        <div class="status-row">正在运行 <b id="sidebar-running">0</b></div>
+        <div class="status-row">运行内存 <b id="stat-ram"><span id="kpi-ram"><span id="stat-memory">0 MB</span></span></b></div>
+        <button class="engine-status" id="btn-open-engine-modal" title="管理浏览器内核与路由组件">
+          <span class="status-row">
+            <span>Chromium 159</span>
+            <span class="pill" id="sys-chrome-pill">检测中</span>
+          </span>
+          <span class="status-row">
+            <span>Mihomo</span>
+            <span class="pill" id="sys-mihomo-pill">检测中</span>
+          </span>
+        </button>
+        <div class="footer-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-theme" title="切换深浅主题"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-moon"/></svg>深色模式</button>
+          <button class="btn btn-ghost btn-sm" id="btn-token" title="设置 API Token"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-key"/></svg>Token</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <header class="topbar">
+        <div class="runtime-stats" aria-label="运行状态">
+          <h1 id="workspace-title">浏览器窗口</h1>
+          <button type="button" id="btn-running-windows" popovertarget="running-windows-popover" aria-expanded="false" title="切换运行中的窗口" disabled>
+            <i class="status-dot off" id="runtime-dot"></i>运行中 <b id="stat-running"><span id="kpi-running">0</span></b>
+            <svg class="icon" width="14" height="14" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <div id="running-windows-popover" popover aria-label="运行中窗口">
+            <div class="window-switcher-head">
+              <strong>运行中窗口</strong>
+              <button class="btn btn-secondary btn-xs" id="btn-all-silent">全部静默</button>
+              <button class="btn btn-secondary btn-xs" id="btn-all-show">全部显示</button>
+              <button class="btn btn-ghost btn-xs" id="running-arrange"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-grid"/></svg>宫格排列</button>
+              <button class="btn btn-ghost btn-xs" id="running-stop-all">全部关闭</button>
+            </div>
+            <div id="running-windows-list"></div>
+          </div>
+          <button class="btn btn-sm" id="btn-screen-wall" aria-haspopup="dialog" aria-controls="modal-screen-wall" title="预览运行中的窗口，不切换到桌面">
+            <svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-wall"/></svg>屏幕墙
+            <b id="screen-wall-count" class="hidden"></b>
+          </button>
+          <span class="pill" id="stat-commit" title="系统可用虚拟内存余量（提交限制减去已提交量）">余量 —</span>
+          <span class="hidden">代理 <b id="stat-proxies"><span id="kpi-proxies">0</span></b></span>
+          <span class="hidden">节点 <b id="stat-clash"><span id="kpi-clash">0</span></b></span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-open-studio" aria-label="操作录制" title="操作录制"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-record"/></svg><span>操作录制</span></button>
+          <button class="btn btn-secondary btn-sm" id="btn-arrange-grid" aria-label="窗口排列" title="将所有已打开的指纹窗口自动宫格平铺到桌面"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-grid"/></svg><span>窗口排列</span></button>
+          <button class="btn btn-secondary btn-sm" id="btn-trim-memory" aria-label="释放内存" title="回收后台窗口工作集，跳过活跃窗口"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-memory"/></svg><span>释放内存</span></button>
+          <button class="btn btn-secondary btn-sm" id="btn-task-drawer" aria-label="任务队列" title="任务队列"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-queue"/></svg><span>任务队列</span></button>
+          <button class="btn btn-secondary btn-sm" id="btn-cmd-palette" aria-keyshortcuts="Control+k Meta+k" aria-label="快捷指令" title="快捷指令 (Ctrl+K)"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-find"/></svg><kbd>Ctrl K</kbd></button>
+          <button class="btn btn-danger-outline btn-sm" id="btn-stop-all" aria-label="全部关闭" title="全部关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-stop"/></svg><span>全部关闭</span></button>
+          <button class="btn btn-secondary btn-sm" id="btn-refresh" aria-label="刷新" title="刷新"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+        </div>
+      </header>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 1: Profiles (浏览器窗口) -->
+      <!-- ================================================================ -->
+      <section class="view active" id="view-profiles">
+        <div class="sharing-notice hidden" id="profiles-conflict-banner">
+          <span id="proxy-conflict-banner" role="status"></span>
+          <button class="btn-close" aria-label="关闭复用提醒" type="button">×</button>
+        </div>
+        <div class="profiles-top-row">
+          <div class="profile-create">
+            <button class="btn btn-primary" id="btn-new-profile"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 新建环境</button>
+            <button class="btn btn-secondary" id="btn-batch-create">批量创建</button>
+          </div>
+          <div class="profile-search-tools">
+            <button class="btn btn-secondary" id="group-filter" popovertarget="profile-group-tabs" title="按分组筛选"><span>全部分组</span><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+            <div class="group-tabs" id="profile-group-tabs" popover aria-label="分组筛选"></div>
+            <label class="search-field"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-find"/></svg><input type="search" class="input" id="profile-search" aria-label="搜索环境" placeholder="搜索名称 / 序号 / 账号 / IP / 备注" /></label>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div id="profile-quick-pills">
+            <div class="quick-set" id="profile-status-filter" role="group" aria-label="运行状态" aria-controls="filter-status">
+              <button data-status="" aria-pressed="true">全部</button>
+              <button data-status="running" aria-pressed="false">运行中</button>
+              <button data-status="stopped" aria-pressed="false">已停止</button>
+            </div>
+            <select class="select" id="filter-status" aria-label="运行状态">
+              <option value="">全部状态</option>
+              <option value="running">仅运行中</option>
+              <option value="stopped">仅已停止</option>
+            </select>
+            <select class="select" id="profile-network-filter" aria-label="网络来源">
+              <option value="">全部网络</option>
+              <option value="static">静态代理</option>
+              <option value="clash">订阅节点</option>
+              <option value="clean_isp">住宅纯净代理</option>
+              <option value="risky_proxy">异常/共享/失效代理</option>
+            </select>
+            <select class="select" id="profile-tag-filter" aria-label="按标签筛选">
+              <option value="">全部标签</option>
+            </select>
+            <select class="select" id="profile-health-filter" aria-label="账号健康状态">
+              <option value="">全部健康状态</option>
+              <option value="healthy">健康</option>
+              <option value="needs_login">需登录</option>
+              <option value="needs_review">待复核</option>
+              <option value="cooldown">冷却中</option>
+              <option value="restricted">受限</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" id="btn-reset-filters">重置</button>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-ghost btn-sm" id="btn-transfer-profiles" aria-label="导入/导出" title="CSV / JSON 导入导出"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-transfer"/></svg> <span>导入/导出</span></button>
+            <button class="btn btn-ghost btn-sm" id="btn-transfer-bundle" aria-label="迁移包" title="ZIP 迁移包"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-box"/></svg> <span>迁移包</span></button>
+            <button class="btn btn-ghost btn-sm" id="btn-col-density" aria-label="列设置" title="列设置"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-columns"/></svg> <span>列设置</span></button>
+            <button class="btn btn-ghost btn-sm" id="btn-row-density" aria-label="切换表格行距" title="切换表格行距"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-rows"/></svg> <span>标准</span></button>
+          </div>
+        </div>
+
+        <div class="table-wrap profile-scroll">
+          <table class="data-table" id="profiles-table">
+            <thead>
+              <tr>
+                <th class="col-check"><input type="checkbox" id="check-all-profiles" aria-label="选择当前页全部环境" /></th>
+                <th class="col-seq">序号</th>
+                <th class="col-group">分组</th>
+                <th class="col-name">窗口名称</th>
+                <th class="col-proxy">代理 IP</th>
+                <th class="col-account">账号 / 平台</th>
+                <th class="col-tags">标签</th>
+                <th class="col-remark">备注</th>
+                <th class="col-fingerprint" title="显示种子摘要，便于比较配置。不同种子也可能产生相同的硬件参数。">配置</th>
+                <th class="col-status">状态</th>
+                <th class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="profiles-tbody"></tbody>
+          </table>
+          <div class="empty-state hidden" id="profiles-empty">
+            <div class="empty-icon"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-window"/></svg></div>
+            <div class="empty-title">暂无浏览器环境</div>
+            <div class="empty-sub">新建环境或导入已有配置。若已设置筛选条件，可先重置筛选。</div>
+          </div>
+        </div>
+
+        <div class="batch-bar hidden" id="profile-batch-bar" role="group" aria-label="已选环境操作">
+          <span class="batch-count" aria-live="polite">已选 <b id="selected-count">0</b> 项</span>
+          <button class="btn btn-primary btn-sm" data-batch="start"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-play"/></svg> 批量打开</button>
+          <button class="btn btn-secondary btn-sm" id="btn-batch-start-silent" data-batch="start-silent" title="在后台启动所选环境，不弹出窗口">静默打开</button>
+          <div class="batch-visibility" role="group" aria-label="所选窗口显隐">
+            <button class="btn btn-secondary btn-sm" id="btn-batch-hide-silent" data-batch="hide-win">批量隐藏</button>
+            <button class="btn btn-secondary btn-sm" id="btn-batch-show-win" data-batch="show-win">批量显示</button>
+          </div>
+          <button class="btn btn-secondary btn-sm" data-batch="stop"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-stop"/></svg> 批量关闭</button>
+          <button class="btn btn-secondary btn-sm" id="btn-batch-open-url" data-batch="open-url" disabled>批量打开网址</button>
+          <button class="btn btn-secondary btn-sm" id="btn-batch-tags" data-batch="tags" disabled>批量标签</button>
+          <button class="btn btn-secondary btn-sm" id="btn-batch-health" data-batch="health" disabled>标记健康状态</button>
+          <button class="btn btn-secondary btn-sm" id="btn-batch-goto-signup" data-batch="signup" disabled>批量注册</button>
+          <button class="btn btn-secondary btn-sm" id="btn-batch-fast-replay" data-batch="replay" disabled>批量回放</button>
+          <button class="btn btn-secondary btn-sm" id="btn-batch-more" popovertarget="batch-more">更多操作<svg class="icon" width="14" height="14" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+          <div class="profile-more" id="batch-more" popover aria-label="更多批量操作">
+            <button class="btn btn-ghost btn-sm" id="btn-batch-rotate-fp" data-batch="fingerprint" title="仅适用于已停止的环境">批量换指纹</button>
+            <button class="btn btn-ghost btn-sm" data-batch="grid">宫格排列</button>
+            <button class="btn btn-ghost btn-sm" data-batch="move">移动分组</button>
+            <button class="btn btn-ghost btn-sm" data-batch="cache">清理缓存</button>
+            <button class="btn btn-ghost btn-sm" data-batch="bundle">导出 ZIP</button>
+            <button class="btn btn-ghost btn-sm" data-batch="delete">移入回收站</button>
+          </div>
+          <button type="button" class="btn-close" data-clear-selection aria-label="取消选择" title="取消选择">×</button>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="pagination-bar" id="profiles-pagination">
+          <div class="pagination-info" id="pagination-info">共 0 条 · 第 1 / 1 页</div>
+          <div class="pagination-controls">
+            <select class="select" id="filter-page-size" aria-label="每页环境数">
+              <option value="20">20 条/页</option>
+              <option value="50" selected>50 条/页</option>
+              <option value="100">100 条/页</option>
+              <option value="200">200 条/页</option>
+            </select>
+            <button class="btn btn-secondary btn-xs" id="btn-page-first">首页</button>
+            <button class="btn btn-secondary btn-xs" id="btn-page-prev">上一页</button>
+            <span class="page-indicator" id="page-indicator">1 / 1</span>
+            <button class="btn btn-secondary btn-xs" id="btn-page-next">下一页</button>
+            <button class="btn btn-secondary btn-xs" id="btn-page-last">末页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 2: Groups (分组管理) -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-groups">
+        <div class="view-header">
+          <div>
+            <h2>分组管理</h2>
+            <p class="muted">按分组查看、移动和管理环境。</p>
+          </div>
+          <button class="btn btn-primary" id="btn-new-group"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 新建分组</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>分组 ID</th>
+                <th>分组名称</th>
+                <th>排序权重</th>
+                <th>环境数量</th>
+                <th>备注</th>
+                <th class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="groups-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 3: Proxies (代理池与动态 IP) -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-proxies">
+        <div class="view-header">
+          <div>
+            <h2>代理管理</h2>
+            <p class="muted">管理 HTTP 和 SOCKS5 代理，检查连通性和出口 IP。</p>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary" id="btn-proxy-purity" title="查看 IP 的网络类型和共享标记">检测 IP 类型</button>
+            <button class="btn btn-primary" id="btn-proxy-optimize-clean" title="将异常代理替换为空闲住宅代理，同时刷新关联环境的指纹">替换异常代理</button>
+            <button class="btn btn-secondary" id="btn-proxy-extract-test">测试动态 IP</button>
+            <button class="btn btn-success" id="btn-proxy-batch-check">批量检测</button>
+            <button class="btn btn-secondary" id="btn-batch-proxy"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 批量导入代理</button>
+            <button class="btn btn-primary" id="btn-new-proxy"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 新增代理</button>
+          </div>
+        </div>
+
+        <div class="progress-panel hidden" id="proxy-batch-progress" role="status">
+          <div class="progress-head">
+            <span id="proxy-batch-msg">正在并发检测代理连通性...</span>
+            <span class="mono" id="proxy-batch-pct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="proxy-batch-fill" style="width:0%"></div></div>
+        </div>
+
+        <div class="sharing-notice hidden" id="proxy-conflicts-banner">
+          <span role="status"></span>
+          <button class="btn-close" aria-label="关闭复用提醒" type="button">×</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="quick-set" id="proxy-tier-filter" role="group" aria-label="代理类型与状态">
+            <button data-ptier="all" aria-pressed="true">全部 <span>0</span></button>
+            <button data-ptier="clean_isp" aria-pressed="false">住宅纯净 <span>0</span></button>
+            <button data-ptier="flagged_proxy" aria-pressed="false">共享风控 <span>0</span></button>
+            <button data-ptier="datacenter" aria-pressed="false">机房 <span>0</span></button>
+            <button data-ptier="dead" aria-pressed="false">失效/不可用 <span>0</span></button>
+            <button data-ptier="unused" aria-pressed="false">空闲未绑 <span>0</span></button>
+            <button data-ptier="dup_ip" aria-pressed="false">重复出口 <span>0</span></button>
+          </div>
+          <div class="toolbar-right">
+            <label class="search-field"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-find"/></svg><input type="search" class="input" id="proxy-search" aria-label="搜索代理" placeholder="搜索名称、IP、端口、国家、ISP 或备注" /></label>
+            <button class="btn btn-secondary btn-sm" id="btn-proxy-filter-reset">重置</button>
+            <span class="muted" id="proxy-filter-summary" role="status">已选 0 条</span>
+            <button class="btn btn-ghost btn-sm" id="btn-proxy-clear-selection" disabled>取消选择</button>
+            <button class="btn btn-secondary btn-sm" id="btn-proxy-check-selected" disabled>检测选中</button>
+            <button class="btn btn-danger-outline btn-sm" id="btn-proxy-batch-delete" disabled>删除选中</button>
+            <button class="btn btn-danger-outline btn-sm" id="btn-proxy-clean-dead" disabled>清理全部失效代理</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" aria-label="代理池">
+            <thead>
+              <tr>
+                <th class="col-check" scope="col"><input type="checkbox" id="proxy-check-all" aria-label="全选本页代理" /></th>
+                <th scope="col">名称</th>
+                <th scope="col">协议与地址</th>
+                <th scope="col">绑定环境数</th>
+                <th scope="col">出口 IP / 延迟 / 网络类型</th>
+                <th scope="col">备注</th>
+                <th class="col-actions" scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="proxies-tbody"></tbody>
+          </table>
+          <div class="empty-state hidden" id="proxies-empty">
+            <div class="empty-icon"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-proxy"/></svg></div>
+            <div class="empty-title">代理池为空</div>
+            <div class="empty-sub">点击「批量导入代理」，支持每行一条 <code>ip:port:user:pass</code> 或 <code>socks5://user:pass@host:port</code></div>
+          </div>
+          <div class="empty-state hidden" id="proxy-no-matches">没有符合条件的代理，请更换关键词或重置筛选。</div>
+        </div>
+        <div class="pagination-bar" id="proxies-pagination">
+          <div class="pagination-info" id="proxy-page-info">共 0 条 · 第 1 / 1 页</div>
+          <div class="pagination-controls">
+            <select class="select" id="proxy-page-size" aria-label="每页代理数">
+              <option value="50" selected>50 条/页</option>
+              <option value="100">100 条/页</option>
+              <option value="200">200 条/页</option>
+            </select>
+            <button class="btn btn-secondary btn-xs" id="btn-proxy-prev" disabled>上一页</button>
+            <button class="btn btn-secondary btn-xs" id="btn-proxy-next" disabled>下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4: 路由订阅 -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-clash">
+        <div class="view-header">
+          <div>
+            <h2>路由订阅</h2>
+            <p class="muted">管理 Clash 订阅和节点。Mihomo 为每个环境分配独立端口。</p>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary" id="btn-clash-refresh-all"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-refresh"/></svg> 刷新全部订阅</button>
+            <button class="btn btn-primary" id="btn-clash-add-sub"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 导入 Clash 订阅</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>已导入订阅</h3>
+            </div>
+            <div id="clash-subs-list" class="stack-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>使用中的端口</h3>
+              <span class="pill" id="clash-proc-pill">未启动</span>
+            </div>
+            <div id="clash-listeners-list" class="stack-list"></div>
+          </div>
+        </div>
+
+        <div class="panel mt-16">
+          <div class="panel-header">
+            <h3>节点列表 <span class="pill" id="clash-node-count-pill">0 节点</span></h3>
+            <div class="toolbar-right">
+              <span id="clash-filter-error" role="status" class="muted"></span>
+              <input type="search" class="input input-sm" id="clash-node-filter" aria-describedby="clash-filter-error" placeholder="正则筛选，如 US|美国|JP|日本" />
+              <button class="btn btn-primary btn-sm" id="btn-clash-test">测试节点延迟</button>
+            </div>
+          </div>
+          <div class="table-wrap compact">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>节点名称</th>
+                  <th>协议</th>
+                  <th>服务器</th>
+                  <th>所属订阅</th>
+                  <th>实测延迟</th>
+                  <th class="col-actions">快捷操作</th>
+                </tr>
+              </thead>
+              <tbody id="clash-nodes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 5: Extensions (应用中心) -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-extensions">
+        <div class="view-header">
+          <div>
+            <h2>应用中心</h2>
+            <p class="muted">导入本地扩展，选择在所有环境、指定分组或单个环境中加载。</p>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-primary" id="btn-import-ext"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 导入扩展</button>
+          </div>
+        </div>
+
+        <div class="card-grid" id="extensions-grid"></div>
+        <div class="empty-state hidden" id="extensions-empty">
+          <div class="empty-icon"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-apps"/></svg></div>
+          <div class="empty-title">暂无托管扩展</div>
+          <div class="empty-sub">点击右上角「导入扩展」，支持上传 <code>.crx</code>、<code>.zip</code> 压缩包或导入本地已解压插件目录</div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 6: Bookmarks (书签与凭据) -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-bookmarks">
+        <div class="view-header">
+          <div>
+            <h2>书签与凭据</h2>
+            <p class="muted">下发书签前请关闭目标环境。动态验证码请在浏览器窗口中点击「2FA」复制。</p>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-primary" id="btn-new-bookmark"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 新建书签集</button>
+          </div>
+        </div>
+
+        <div class="card-grid" id="bookmarks-grid"></div>
+        <div class="empty-state hidden" id="bookmarks-empty">
+          <div class="empty-icon"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-bookmark"/></svg></div>
+          <div class="empty-title">暂无书签模板</div>
+          <div class="empty-sub">点击右上角「新建书签集」，按行编写 <code>标题 | URL | 文件夹</code> 并应用到指定分组或环境</div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 7: Synchronizer & Multi-Monitor Layout (窗口同步器与多屏排列) -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-sync">
+        <div class="view-header">
+          <div>
+            <h2>窗口同步</h2>
+            <p class="muted">将主窗口的操作同步到所选窗口，或按显示器排列窗口。</p>
+          </div>
+          <div class="toolbar-right">
+            <span class="pill pill-accent mono" title="在任意窗口按下 Alt+Shift+S 即可随时暂停或恢复主从同步">快捷键 Alt+Shift+S 暂停/恢复同步</span>
+            <button class="btn btn-secondary btn-sm" id="btn-sync-refresh"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-refresh"/></svg> 刷新运行窗口与显示器</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Left: Master-Slave Synchronizer -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3>主从窗口同步</h3>
+              <span class="pill" id="sync-status-pill">未启动</span>
+            </div>
+
+            <div class="mini-kpi-grid">
+              <div class="mini-kpi"><span>主控事件</span><b id="sync-stat-recv">0</b></div>
+              <div class="mini-kpi"><span>已同步分发</span><b id="sync-stat-disp" class="green">0</b></div>
+              <div class="mini-kpi"><span>已丢弃</span><b id="sync-stat-drop">0</b></div>
+              <div class="mini-kpi"><span>在线从控</span><b id="sync-stat-slaves" class="accent">0</b></div>
+            </div>
+
+            <label class="field mt-12">
+              <span>选择主控窗口（运行中的环境）</span>
+              <select class="select" id="sync-master-select">
+                <option value="">-- 请选择主控运行窗口 --</option>
+              </select>
+            </label>
+
+            <div class="field mt-10">
+              <div class="field-head">
+                <span>选择从控窗口（可多选）</span>
+                <div class="action-bar">
+                  <button type="button" class="btn btn-secondary btn-xs" id="btn-sync-select-all">全选从属</button>
+                  <button type="button" class="btn btn-ghost btn-xs" id="btn-sync-clear-all">清空选择</button>
+                </div>
+              </div>
+              <div class="checklist-box" id="sync-slaves-list">
+                <div class="muted">请先启动至少 2 个浏览器环境</div>
+              </div>
+            </div>
+
+            <label class="field mt-12">
+              <div class="field-head">
+                <span>拟人随机延迟抖动 (Jitter)</span>
+                <span class="pill pill-accent mono" id="sync-jitter-val">0 ms</span>
+              </div>
+              <input type="range" class="range-input" id="sync-jitter" min="0" max="45" value="0" />
+            </label>
+
+            <div class="switch-grid-2 mt-10">
+              <label class="toggle"><input type="checkbox" id="sync-opt-move" checked /><span>同步鼠标移动</span></label>
+              <label class="toggle"><input type="checkbox" id="sync-opt-scroll" checked /><span>同步滚轮滚动</span></label>
+              <label class="toggle"><input type="checkbox" id="sync-opt-key" checked /><span>同步键盘与输入法</span></label>
+              <label class="toggle"><input type="checkbox" id="sync-opt-nav" /><span>同步 URL 导航</span></label>
+            </div>
+
+            <div class="action-bar mt-14">
+              <button class="btn btn-primary" id="btn-sync-start"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-play"/></svg> 开始同步</button>
+              <button class="btn btn-secondary hidden" id="btn-sync-pause"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-pause"/></svg> 暂停</button>
+              <button class="btn btn-success hidden" id="btn-sync-resume"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-play"/></svg> 继续</button>
+              <button class="btn btn-danger-outline" id="btn-sync-stop" disabled><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-stop"/></svg> 停止同步</button>
+            </div>
+
+            <div class="mt-12" id="sync-slaves-runtime"></div>
+          </div>
+
+          <!-- Right: Multi-Monitor Layout & Window Control -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3>窗口排列</h3>
+              <span class="pill" id="layout-monitor-count">检测显示器...</span>
+            </div>
+
+            <label class="field">
+              <span>目标显示器</span>
+              <select class="select" id="layout-monitor-select">
+                <option value="0">主显示器 (#0)</option>
+              </select>
+            </label>
+
+            <div class="field mt-10">
+              <span>排列模式</span>
+              <div class="radio-pills mt-4" id="layout-mode-group">
+                <label><input type="radio" name="lmode" value="grid" checked /><span>宫格平铺</span></label>
+                <label><input type="radio" name="lmode" value="cascade" /><span>对角层叠</span></label>
+                <label><input type="radio" name="lmode" value="horizontal" /><span>横向并排</span></label>
+                <label><input type="radio" name="lmode" value="vertical" /><span>纵向堆叠</span></label>
+              </div>
+            </div>
+
+            <div class="form-grid mt-10">
+              <label class="field">
+                <span>自定义列数 (Cols)</span>
+                <input type="number" class="input" id="layout-cols" min="1" max="16" placeholder="自动计算" />
+              </label>
+              <label class="field">
+                <span>自定义行数 (Rows)</span>
+                <input type="number" class="input" id="layout-rows" min="1" max="16" placeholder="自动计算" />
+              </label>
+              <label class="field">
+                <span>水平间距 Gap X (px)</span>
+                <input type="number" class="input" id="layout-gap-x" min="0" value="0" />
+              </label>
+              <label class="field">
+                <span>垂直间距 Gap Y (px)</span>
+                <input type="number" class="input" id="layout-gap-y" min="0" value="0" />
+              </label>
+              <label class="field">
+                <span>固定窗宽 Width (可选)</span>
+                <input type="number" class="input" id="layout-cell-w" min="200" placeholder="自适应工作区" />
+              </label>
+              <label class="field">
+                <span>固定窗高 Height (可选)</span>
+                <input type="number" class="input" id="layout-cell-h" min="160" placeholder="自适应工作区" />
+              </label>
+              <label class="field">
+                <span>起始 X 坐标 (可选)</span>
+                <input type="number" class="input" id="layout-start-x" placeholder="显示器起点" />
+              </label>
+              <label class="field">
+                <span>起始 Y 坐标 (可选)</span>
+                <input type="number" class="input" id="layout-start-y" placeholder="显示器起点" />
+              </label>
+            </div>
+
+            <div class="action-bar mt-14">
+              <button class="btn btn-primary" id="btn-layout-arrange"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-grid"/></svg> 排列运行窗口</button>
+            </div>
+
+            <div class="divider mt-14"></div>
+            <div class="field-head mt-10">
+              <span class="muted">以下操作应用于所有运行窗口</span>
+            </div>
+            <div class="action-bar mt-8" id="layout-control-bar">
+              <button class="btn btn-secondary btn-sm" data-wctl="bring_to_front">全部前置</button>
+              <button class="btn btn-secondary btn-sm" data-wctl="restore">恢复还原</button>
+              <button class="btn btn-secondary btn-sm" data-wctl="minimize">全部最小化</button>
+              <button class="btn btn-secondary btn-sm" data-wctl="topmost">窗口置顶</button>
+              <button class="btn btn-secondary btn-sm" data-wctl="notopmost">取消置顶</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 8: RPA & Scheduler (RPA 自动化与计划任务) -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-rpa">
+        <div class="view-header">
+          <div>
+            <h2>RPA 自动化</h2>
+            <p class="muted">录制操作、编排工作流，或设置间隔与每日定时任务。</p>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary" id="btn-rpa-goto-ai" aria-controls="view-ai"><svg class="icon" aria-hidden="true"><use href="#i-workflow"/></svg> AI 任务台</button>
+            <button class="btn btn-secondary" id="btn-rpa-refresh"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-refresh"/></svg> 刷新日志</button>
+            <button class="btn btn-primary" id="btn-new-rpa"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 新建工作流</button>
+          </div>
+        </div>
+
+        <div id="rpa-sub-tabs" class="sub-tabs" role="tablist" aria-label="RPA 自动化模式">
+          <button id="rpa-tab-signup" class="sub-tab active" role="tab" data-rpatab="signup" aria-controls="batch-signup-panel" aria-selected="true">批量注册流水线</button>
+          <button id="rpa-tab-studio" class="sub-tab" role="tab" data-rpatab="studio" aria-controls="studio-teach-panel" aria-selected="false" tabindex="-1">操作录制与批量回放</button>
+        </div>
+
+        <section id="batch-signup-panel" class="panel" role="tabpanel" tabindex="-1" aria-labelledby="rpa-tab-signup">
+          <div class="panel-header">
+            <h3 id="signup-pipeline-title">批量注册与接码入库流水线</h3>
+            <span class="pill pill-accent" id="signup-mode-pill">自动分配住宅 IP · 自动接码回填</span>
+          </div>
+          <div class="studio-grid">
+            <div class="studio-card">
+              <h4><b>1.</b> 账号与纯净 IP 预检</h4>
+              <label class="field"><span>目标环境范围</span>
+                <select class="select" id="signup-target-mode">
+                  <option value="selected">当前表格已勾选环境 (0 个)</option>
+                  <option value="email_ready">全部已配收信 API 环境 (0 个)</option>
+                  <option value="group">按分组全选环境</option>
+                </select>
+              </label>
+              <select class="select hidden" id="signup-target-group" aria-label="注册目标分组"></select>
+              <label class="row-between"><span>单出口 IP 最多绑定</span><input class="input" type="number" min="1" max="20" value="3" required id="signup-max-per-ip" /></label>
+              <label class="toggle"><input type="checkbox" id="signup-auto-clean-ip" checked /><span>自动分配住宅纯净代理并替换异常 IP</span></label>
+              <label class="toggle"><input type="checkbox" id="signup-gen-pass" checked /><span>自动为缺省密码环境生成合规强密码</span></label>
+              <label class="toggle"><input type="checkbox" id="signup-rotate-fp" /><span>已停止环境同步轮换全新指纹种子</span></label>
+              <div id="signup-prep-summary" class="panel-soft signup-summary" role="status">选择目标范围后，可一键预检邮箱、收信 API、住宅代理与密码完整度。</div>
+              <div class="studio-buttons">
+                <button class="btn btn-secondary" id="btn-signup-check">仅预检状态</button>
+                <button class="btn btn-primary" id="btn-signup-prepare">一键预检并补齐配置</button>
+              </div>
+            </div>
+
+            <div class="studio-card">
+              <h4><b>2.</b> 注册表单与验证码编排</h4>
+              <div class="signup-selector-grid">
+                <label class="field"><span>验证流程模式</span>
+                  <select class="select" id="signup-flow-mode">
+                    <option value="otp">邮箱验证码自动回填 (OTP)</option>
+                    <option value="link">邮箱激活链接自动跳转</option>
+                    <option value="direct">免验证码表单直提</option>
+                  </select>
+                </label>
+                <label class="field"><span>工作流名称</span><input class="input" id="signup-wf-name" value="批量注册流水线" placeholder="保存的工作流名称" /></label>
+              </div>
+              <label class="field"><span>注册页完整网址</span><input type="url" class="input" id="signup-url" placeholder="https://example.com/signup" autocomplete="off" required /></label>
+              <div class="signup-selector-grid">
+                <label class="field"><span>邮箱输入框选择器</span><input class="input mono" id="signup-email-sel" value='input[type="email"], input[name*="email" i], input[name*="mail" i]' /></label>
+                <label class="field"><span>用户名输入框（可选）</span><input class="input mono" id="signup-user-sel" placeholder='input[name*="user" i]' /></label>
+                <label class="field"><span>密码输入框选择器</span><input class="input mono" id="signup-pass-sel" value='input[type="password"]' /></label>
+                <label class="field" id="signup-send-field"><span>发送验证码按钮（可选）</span><input class="input mono" id="signup-send-sel" value='button[data-send-code], button[class*="code" i]' /></label>
+                <label class="field" id="signup-otp-field"><span>验证码输入框选择器</span><input class="input mono" id="signup-otp-sel" value='input[autocomplete="one-time-code"], input[name*="code" i], input[name*="otp" i]' /></label>
+                <label class="field"><span>提交按钮选择器</span><input class="input mono" id="signup-submit-sel" value='button[type="submit"], input[type="submit"]' /></label>
+                <label class="field"><span>成功判定文案（可选）</span><input class="input" id="signup-success-text" placeholder="例如：Welcome 或 注册成功" /></label>
+                <label class="field"><span>收信超时 (5~300 秒)</span><input class="input" type="number" min="5" max="300" value="60" required id="signup-otp-timeout" /></label>
+              </div>
+              <p class="muted">遇到人机验证将自动安全暂停并标记人工接管，不执行任何绕过操作。</p>
+              <div class="studio-buttons">
+                <button class="btn btn-secondary" id="btn-signup-save-wf">编译并保存为工作流</button>
+              </div>
+            </div>
+
+            <div class="studio-card">
+              <h4><b>3.</b> 静默并发注册与账本导出</h4>
+              <label class="row-between"><span>并发窗口数 (1~30)</span><input class="input" type="number" min="1" max="30" value="4" required id="signup-concurrency" /></label>
+              <label class="toggle"><input type="checkbox" id="signup-silent" checked /><span>静默执行（后台启动，不弹窗、不抢焦点）</span></label>
+              <label class="toggle"><input type="checkbox" id="signup-auto-stop" checked /><span>单号执行完立即关闭窗口释放内存</span></label>
+              <label class="toggle"><input type="checkbox" id="signup-only-succeeded" /><span>导出账本时仅保留已验证成功账号</span></label>
+              <label class="toggle"><input type="checkbox" id="signup-export-with-pass" /><span>导出账本包含明文密码（请妥善保管）</span></label>
+              <span id="signup-target-hint" class="muted" role="status"></span>
+              <div id="signup-run-status" class="panel-soft signup-summary" role="status">尚未启动批量注册批次。</div>
+              <div class="studio-buttons">
+                <button class="btn btn-primary" id="btn-signup-run">一键静默并发注册</button>
+                <button class="btn btn-secondary" id="btn-signup-retry-failed" disabled>失败项换纯净 IP 重跑</button>
+                <button class="btn btn-secondary" id="btn-signup-export">导出账号账本 CSV</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="studio-teach-panel" class="panel hidden" role="tabpanel" tabindex="-1" aria-labelledby="studio-title">
+          <div class="panel-header">
+            <h3 id="studio-title">操作录制与批量回放</h3>
+          </div>
+          <div class="studio-grid">
+            <div class="studio-card">
+              <h4><b>1.</b> 录制操作</h4>
+              <label class="field"><span>录制环境</span><select class="select" id="studio-teach-profile"></select></label>
+              <label class="field"><span>流程名称</span><input class="input" id="studio-wf-name" placeholder="例如：检查商品库存" /></label>
+              <label class="toggle"><input type="checkbox" id="studio-param-vars" checked /><span>将账号、邮箱和网址替换为环境变量 <code>{{profile.*}}</code></span></label>
+              <p class="muted">仅在授权页面操作，录制时请勿输入密码或验证码。</p>
+              <div id="studio-rec-status" role="status">等待录制</div>
+              <div class="studio-buttons">
+                <button class="btn btn-primary" id="btn-studio-rec-start"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-record"/></svg> 开始录制</button>
+                <button class="btn btn-danger-outline" id="btn-studio-rec-stop" disabled><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-stop"/></svg> 停止并保存</button>
+              </div>
+            </div>
+            <div class="studio-card">
+              <h4><b>2.</b> 流程步骤</h4>
+              <label class="field"><span>载入已保存工作流</span><select class="select" id="studio-load-wf"></select></label>
+              <div class="row-between">
+                <span class="muted" id="studio-step-count">0 步</span>
+                <button class="btn btn-ghost btn-xs" id="btn-studio-clear-steps" disabled>清空步骤</button>
+              </div>
+              <ol id="studio-steps-list" aria-label="流程步骤"></ol>
+              <p class="muted" id="studio-step-hint">删除步骤只影响本次回放，原工作流不变。</p>
+            </div>
+            <div class="studio-card">
+              <h4><b>3.</b> 批量执行</h4>
+              <label class="field"><span>目标环境</span>
+                <select class="select" id="studio-target-mode">
+                  <option value="selected">当前表格已勾选环境 (0 个)</option>
+                  <option value="running">全部正在运行环境 (0 个)</option>
+                  <option value="group">按分组全选环境</option>
+                </select>
+              </label>
+              <select class="select hidden" id="studio-target-group" aria-label="目标分组"></select>
+              <label class="row-between">并发窗口数 (1~30)<input class="input" type="number" min="1" max="30" value="8" required id="studio-concurrency" /></label>
+              <label class="toggle"><input type="checkbox" id="studio-auto-start" checked />分批打开已停止的环境</label>
+              <label class="toggle"><input type="checkbox" id="studio-silent-run" checked />静默执行（后台启动，不弹窗、不抢焦点）</label>
+              <label class="toggle"><input type="checkbox" id="studio-auto-stop" checked />执行后关闭本次自动打开的窗口</label>
+              <p class="muted">单次最多选择 200 个环境。</p>
+              <span id="studio-target-hint" class="muted" role="status"></span>
+              <button class="btn btn-primary" id="btn-studio-fast-run" disabled>批量执行</button>
+            </div>
+          </div>
+          <div id="studio-live-run-box" class="panel-soft mt-12 hidden" role="status"></div>
+        </section>
+
+        <div class="panel mt-16">
+          <div class="panel-header">
+            <h3>工作流与预置模板</h3>
+            <span class="pill" id="rpa-wf-count-pill">0 个流程</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>工作流名称 / 说明</th>
+                  <th>步骤数</th>
+                  <th>定时计划</th>
+                  <th>最近运行</th>
+                  <th class="col-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="rpa-workflows-tbody"></tbody>
+            </table>
+            <div class="empty-state hidden" id="rpa-workflows-empty">
+              <div class="empty-icon"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-workflow"/></svg></div>
+              <div class="empty-title">暂无 RPA 工作流</div>
+              <div class="empty-sub">点击右上角「新建工作流」可视化编排自动化步骤</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel mt-16">
+          <div class="panel-header">
+            <h3>执行历史与步骤日志</h3>
+            <span class="pill" id="rpa-runs-count-pill">0 条记录</span>
+          </div>
+          <div class="table-wrap compact">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>运行 ID</th>
+                  <th>工作流</th>
+                  <th>触发方式</th>
+                  <th>目标环境数</th>
+                  <th>执行状态 / 结果验证</th>
+                  <th>开始 / 结束时间</th>
+                  <th class="col-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="rpa-runs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 9: AI task desk & Local API -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-ai">
+        <div id="ai-sub-tabs" class="sub-tabs" role="tablist" aria-label="AI 任务台与本地 API">
+          <button id="ai-tab-planner" class="sub-tab active" role="tab" data-aitab="planner" aria-controls="ai-planner-panel" aria-selected="true">AI 任务编排</button>
+          <button id="ai-tab-commerce" class="sub-tab" role="tab" data-aitab="commerce" aria-controls="ai-commerce-panel" aria-selected="false" tabindex="-1">AI 电商与小红书矩阵</button>
+          <button id="ai-tab-localapi" class="sub-tab" role="tab" data-aitab="localapi" aria-controls="ai-localapi-panel" aria-selected="false" tabindex="-1">本地 API 与 MCP</button>
+        </div>
+
+        <div class="ai-desk" id="ai-planner-panel" role="tabpanel" aria-labelledby="ai-tab-planner">
+          <div class="panel" id="ai-provider-card">
+            <div class="panel-header">
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> 模型与连接</h3>
+              <span class="pill" id="ai-key-status">未配置密钥</span>
+            </div>
+            <label class="field"><span>API 基础地址</span>
+              <input type="url" class="input" id="ai-cfg-base" placeholder="服务商提供的 API 基础地址" required />
+            </label>
+            <label class="field"><span>模型名称</span>
+              <input class="input" id="ai-cfg-model" placeholder="deepseek1214 / gpt-4o" required />
+            </label>
+            <label class="field"><span>API Key</span>
+              <input type="password" class="input" id="ai-cfg-key" autocomplete="new-password" placeholder="输入服务商密钥" aria-describedby="ai-key-hint" />
+            </label>
+            <p class="muted" id="ai-key-hint">已保存的密钥仅显示掩码。清空后保存将删除密钥。</p>
+            <label class="toggle"><input type="checkbox" id="ai-cfg-self-heal" checked /> 元素定位失败时允许 AI 修复</label>
+            <div class="toolbar-right">
+              <button class="btn btn-secondary" id="btn-ai-test-conn">测试连接</button>
+              <button class="btn btn-primary" id="btn-ai-save-cfg">保存 AI 配置</button>
+            </div>
+            <p class="muted" id="ai-connection-result" role="status"></p>
+          </div>
+
+          <div class="panel" id="ai-planner-card">
+            <div class="panel-header">
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-workflow"/></svg> 任务规划与先锋探索</h3>
+              <span class="pill" id="ai-task-status" role="status">等待任务</span>
+            </div>
+            <label class="field"><span>任务目标</span>
+              <textarea class="textarea" id="ai-goal-input" rows="3" required placeholder="例如：打开商品列表，提取第一件商品的名称和库存，确认库存字段不为空。"></textarea>
+            </label>
+            <div class="ai-targets">
+              <label class="field"><span>目标网址（可选）</span><input type="url" class="input" id="ai-target-url" placeholder="输入授权页面的完整网址" /></label>
+              <label class="field"><span>先锋环境</span><select class="select" id="ai-pioneer-profile"><option value="">选择环境</option></select></label>
+              <label class="field"><span>探索步数上限</span><input type="number" class="input" id="ai-max-steps" min="1" step="1" value="12" required /></label>
+            </div>
+            <div class="toolbar-right">
+              <label class="toggle"><input type="checkbox" id="ai-use-live-dom" /> 规划时使用当前页面快照</label>
+              <label class="toggle"><input type="checkbox" id="ai-auto-save-wf" checked /> 自动保存生成的工作流</label>
+            </div>
+            <p class="muted">探索会操作所选环境并保存固化流程。仅在授权页面使用，请勿向模型发送敏感信息。</p>
+            <div class="toolbar-right">
+              <button class="btn btn-primary" id="btn-ai-plan"><svg class="icon" aria-hidden="true"><use href="#i-queue"/></svg> 生成工作流</button>
+              <button class="btn btn-primary" id="btn-ai-explore"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> 先锋探索并固化</button>
+              <button class="btn btn-danger-outline hidden" id="btn-ai-explore-cancel" disabled>取消探索</button>
+            </div>
+            <div class="panel-soft" id="ai-plan-result-box">
+              <div class="row-between">
+                <strong id="ai-result-title">步骤预览</strong>
+                <button class="btn btn-secondary btn-sm" id="btn-ai-load-to-studio" aria-controls="studio-teach-panel" disabled>载入录制台</button>
+              </div>
+              <ol id="ai-plan-steps"></ol>
+              <p class="muted" id="ai-result-detail" role="status">生成或固化后，可在此检查步骤。载入不会自动执行。</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="ai-commerce-panel" role="tabpanel" aria-labelledby="ai-tab-commerce" class="hidden">
+          <dl class="comm-metrics panel" aria-label="全部商品与线索">
+            <div><dt>选品与笔记情报</dt><dd id="comm-stat-products">—</dd></div>
+            <div><dt>咨询与获客线索</dt><dd id="comm-stat-leads">—</dd></div>
+            <div><dt>高意向客户</dt><dd id="comm-stat-high">—</dd></div>
+            <div><dt>已跟进转化</dt><dd id="comm-stat-contacted">—</dd></div>
+          </dl>
+
+          <div id="xhs-stage-tabs" class="sub-tabs compact-tabs" role="tablist" aria-label="电商与小红书实战工作流">
+            <button id="xhs-tab-radar" class="sub-tab active" role="tab" data-xstage="radar" aria-controls="xhs-stage-radar" aria-selected="true">1. 选品与评论雷达</button>
+            <button id="xhs-tab-viral" class="sub-tab" role="tab" data-xstage="viral" aria-controls="xhs-stage-viral" aria-selected="false" tabindex="-1">2. 爆款五要素拆解池</button>
+            <button id="xhs-tab-studio" class="sub-tab" role="tab" data-xstage="studio" aria-controls="xhs-stage-studio" aria-selected="false" tabindex="-1">3. 原创笔记与 3:4 图文卡</button>
+            <button id="xhs-tab-funnel" class="sub-tab" role="tab" data-xstage="funnel" aria-controls="xhs-stage-funnel" aria-selected="false" tabindex="-1">4. 创作中心五步漏斗诊断</button>
+            <button id="xhs-tab-inbound" class="sub-tab" role="tab" data-xstage="inbound" aria-controls="xhs-stage-inbound" aria-selected="false" tabindex="-1">5. 评论智能值守与防封</button>
+          </div>
+
+          <!-- STAGE 1: Product, Note & Comment Radar + CRM -->
+          <div id="xhs-stage-radar" class="xhs-stage-pane" role="tabpanel" aria-labelledby="xhs-tab-radar">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>商品、爆款笔记与咨询采集</h3>
+                <span class="pill" id="comm-quota">今日达到上限的环境：—</span>
+              </div>
+              <div class="comm-fields">
+                <label class="field"><span>采集类型</span>
+                  <select class="select" id="comm-mode">
+                    <option value="product_radar">电商选品与小红书爆款雷达</option>
+                    <option value="social_leads">评论区高意向需求与咨询</option>
+                  </select>
+                </label>
+                <label class="field"><span>平台</span>
+                  <select class="select" id="comm-platform">
+                    <option selected>小红书</option><option>独立站</option><option>Amazon</option><option>TikTok Shop</option>
+                    <option>Shopee</option><option>Temu</option><option>GitHub</option>
+                  </select>
+                </label>
+                <label class="field comm-wide"><span>授权页面网址</span>
+                  <input type="url" class="input" id="comm-target-url" placeholder="输入小红书搜索/详情页、商品列表或自营账号咨询页网址" autocomplete="off" required />
+                </label>
+                <label class="field"><span>环境来源</span>
+                  <select class="select" id="comm-target-profiles"><option value="selected">使用表格勾选的一个环境</option><option value="single">指定单环境</option></select>
+                </label>
+                <label class="field"><span>采集环境</span>
+                  <select class="select" id="comm-single-profile" disabled><option value="">请先勾选一个环境</option></select>
+                </label>
+                <label class="field"><span>单环境每日上限</span><input class="input" id="comm-daily-limit" type="number" min="1" max="40" value="40" required /></label>
+                <label class="field"><span>每页最多采集</span><input class="input" id="comm-page-limit" type="number" min="1" max="40" value="10" required /></label>
+                <label class="field comm-wide"><span>意向关键词（逗号分隔）</span><input class="input" id="comm-keywords" placeholder="求链接, 多少钱, 怎么买, 同款, 避坑, 求教程, price, wholesale" /></label>
+                <label class="field"><span>话术角色</span><select id="comm-persona-select" class="select"><option value="">默认角色</option></select></label>
+                <button class="btn btn-primary" id="btn-comm-collect" disabled>采集当前页面</button>
+              </div>
+              <div class="toolbar-right mt-12">
+                <label class="toggle"><input type="checkbox" id="comm-ai-qualify" /> 将内容发给已配置的 AI 评估意向并生成草稿</label>
+                <span class="muted">仅限获准处理的内容。遇到验证自动停手，所有话术仅存草稿不自动外发。</span>
+              </div>
+              <p class="muted" id="comm-collect-status" role="status"></p>
+            </div>
+            <div class="row-between comm-heading mt-12">
+              <h3>商品、笔记与线索池 (CRM)</h3>
+              <div class="toolbar-right">
+                <button class="btn btn-secondary btn-sm" id="btn-comm-refresh">刷新</button>
+                <button class="btn btn-secondary btn-sm" id="btn-comm-export" disabled>导出 CSV</button>
+                <button class="btn btn-danger-outline btn-sm" id="btn-comm-clear-archived" disabled>清理已归档</button>
+              </div>
+            </div>
+            <div class="toolbar-right comm-filters mt-8">
+              <select class="select" id="comm-filter-kind" aria-label="类型"><option value="">全部类型</option><option value="product">选品与笔记情报</option><option value="lead">获客咨询线索</option></select>
+              <select class="select" id="comm-filter-tier" aria-label="意向"><option value="">全部意向</option><option value="high">高意向</option><option value="medium">中意向</option><option value="low">低意向</option></select>
+              <select class="select" id="comm-filter-status" aria-label="状态"><option value="">全部状态</option><option value="new">待处理</option><option value="qualified">已筛选</option><option value="contacted">已跟进</option><option value="archived">已归档</option></select>
+              <input type="search" class="input" id="comm-search" aria-label="搜索商品与线索" placeholder="搜索标题、评论内容或作者店铺" />
+            </div>
+            <p id="comm-status" role="status" class="muted"></p>
+            <div class="table-wrap comm-table mt-8" tabindex="0" role="region" aria-label="商品与线索明细">
+              <table class="data-table" aria-label="商品与线索">
+                <thead><tr>
+                  <th scope="col">类型 / 平台</th><th scope="col">商品、笔记或线索内容</th><th scope="col">意向评级</th>
+                  <th scope="col">AI 分析与定制话术草稿</th><th scope="col">状态</th><th scope="col">闭环操作</th>
+                </tr></thead>
+                <tbody id="comm-items-tbody"></tbody>
+              </table>
+              <div class="empty-state" id="comm-items-empty">暂无记录</div>
+            </div>
+            <div class="pagination-bar">
+              <span id="comm-total" class="pagination-info" aria-live="polite"></span>
+              <div class="pagination-controls">
+                <button class="btn btn-secondary btn-sm" id="btn-comm-prev" disabled>上一页</button>
+                <button class="btn btn-secondary btn-sm" id="btn-comm-next" disabled>下一页</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE 2: Viral 5-Element Deconstruction Pool (千瓜/灰豚/新红对标) -->
+          <div id="xhs-stage-viral" class="xhs-stage-pane hidden" role="tabpanel" aria-labelledby="xhs-tab-viral">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>小红书爆款五要素拆解池（学结构不抄原文）</h3>
+                <button class="btn btn-secondary btn-sm" id="btn-xhs-viral-refresh">刷新拆解池</button>
+              </div>
+              <div class="comm-fields">
+                <label class="field"><span>赛道搜索词</span><input class="input" id="xhs-viral-kw" placeholder="例如：AI实测 / 咖啡机避坑" /></label>
+                <label class="field comm-wide"><span>爆款标题</span><input class="input" id="xhs-viral-title" placeholder="粘贴样本笔记标题，自动识别钩子类型与封面公式" /></label>
+                <label class="field"><span>点赞数（支持 1.2万）</span><input class="input" id="xhs-viral-likes" placeholder="1200" /></label>
+                <label class="field"><span>收藏数（支持 3.5千）</span><input class="input" id="xhs-viral-collects" placeholder="950" /></label>
+                <label class="field"><span>评论数</span><input class="input" id="xhs-viral-comments" placeholder="68" /></label>
+                <label class="field comm-wide"><span>正文结构摘要 / 痛点摘录</span><input class="input" id="xhs-viral-snippet" placeholder="例如：先抛报错截图，再给3步排查清单和结尾模板" /></label>
+                <button class="btn btn-primary" id="btn-xhs-viral-add">拆解并入库</button>
+              </div>
+            </div>
+            <div class="table-wrap comm-table mt-12">
+              <table class="data-table" aria-label="爆款五要素拆解池">
+                <thead><tr>
+                  <th>搜索词 / 标题</th>
+                  <th>互动权重与收藏比</th>
+                  <th>标题钩子 / 封面视觉</th>
+                  <th>黄金结构与分层标签</th>
+                  <th>可复用结构建议</th>
+                  <th>操作</th>
+                </tr></thead>
+                <tbody id="xhs-viral-tbody"></tbody>
+              </table>
+              <div class="empty-state" id="xhs-viral-empty">拆解池暂无样本，可从「选品与评论雷达」一键转入或上方录入。</div>
+            </div>
+          </div>
+
+          <!-- STAGE 3: AI Original Note + 3:4 Card Studio + Safe Draft Delivery -->
+          <div id="xhs-stage-studio" class="xhs-stage-pane hidden" role="tabpanel" aria-labelledby="xhs-tab-studio">
+            <div class="xhs-studio-split">
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>AI 原创图文创作与三层违禁词预检</h3>
+                  <select class="select" id="xhs-draft-select" aria-label="选择已存草稿"><option value="">新建草稿…</option></select>
+                </div>
+                <div class="signup-selector-grid">
+                  <label class="field"><span>选题与核心痛点</span><input class="input" id="xhs-draft-topic" placeholder="例如：新手选指纹浏览器防关联的3个误区" /></label>
+                  <label class="field"><span>复用钩子框架</span><input class="input" id="xhs-draft-hook" value="反差痛点 + 3步可带走清单" /></label>
+                  <label class="field"><span>系列角标</span><input class="input" id="xhs-draft-badge" value="实测避坑系列" /></label>
+                  <label class="field"><span>封面主题色</span>
+                    <select class="select" id="xhs-draft-accent">
+                      <option value="#0F766E">青碧专业绿 (#0F766E)</option>
+                      <option value="#1D4ED8">深海科技蓝 (#1D4ED8)</option>
+                      <option value="#B45309">琥珀干货橙 (#B45309)</option>
+                      <option value="#BE123C">醒目避坑红 (#BE123C)</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="toolbar-right mt-10">
+                  <button class="btn btn-primary btn-sm" id="btn-xhs-draft-gen">AI 生成原创草稿</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-xhs-check-compliance">三层合规预检</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-xhs-save-draft">保存草稿修改</button>
+                </div>
+                <div id="xhs-title-variants" class="xhs-variants mt-10" aria-label="候选标题"></div>
+                <label class="field mt-8"><span>笔记标题（建议 20 字内）</span><input class="input" id="xhs-draft-title" maxlength="40" placeholder="高反差原创标题" /></label>
+                <label class="field mt-8"><span>原创正文（结尾建议保留可收藏清单与下期预告）</span><textarea class="textarea" id="xhs-draft-body" rows="7" placeholder="撰写原创实测正文，系统将自动拦截站外导流词与广告法极限词"></textarea></label>
+                <label class="field mt-8"><span>分层话题标签（1大流量 + 2精准 + 1场景）</span><input class="input" id="xhs-draft-tags" placeholder="#实测干货 #避坑指南 #效率工具 #经验分享" /></label>
+                <div id="xhs-compliance-box" class="panel-soft signup-summary mt-10" role="status">编辑后点击「三层合规预检」可自动排查微信/VX谐音导流词、广告法极限词与售后敏感词。</div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <h3>1242×1656 原创图文卡与创作中心存草稿</h3>
+                  <span class="pill pill-green">零水印 · 严格止步存草稿</span>
+                </div>
+                <label class="field"><span>绑定小红书指纹环境</span>
+                  <select class="select" id="xhs-draft-profile"><option value="">请选择要投递草稿的环境…</option></select>
+                </label>
+                <div class="toolbar-right mt-10">
+                  <button class="btn btn-secondary btn-sm" id="btn-xhs-render-cards" disabled>渲染 3:4 高清图文卡</button>
+                  <button class="btn btn-primary btn-sm" id="btn-xhs-stage-creator" disabled>送入小红书创作中心草稿箱</button>
+                </div>
+                <p class="muted mt-8">安全红线：自动化仅填充已通过合规预检的标题与正文并暂存草稿，绝不自动点击「发布」。首次使用请在弹出的指纹窗口扫码登录创作服务平台。</p>
+                <div id="xhs-stage-status" class="panel-soft signup-summary mt-8" role="status">请先生成或选择一篇原创草稿。</div>
+                <div id="xhs-cards-gallery" class="xhs-cards-gallery mt-12" aria-label="3:4 图文卡预览"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE 4: Creator Center 5-Step Funnel Single-Variable Diagnosis -->
+          <div id="xhs-stage-funnel" class="xhs-stage-pane hidden" role="tabpanel" aria-labelledby="xhs-tab-funnel">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>创作中心五步漏斗单变量诊断（曝光 → 点击 → 观看 → 主页 → 涨粉）</h3>
+                <button class="btn btn-secondary btn-sm" id="btn-xhs-open-creator-stats">打开所选环境创作中心数据页</button>
+              </div>
+              <div class="comm-fields">
+                <label class="field comm-wide"><span>笔记标题</span><input class="input" id="xhs-fn-title" placeholder="输入已发布满 24h 或 7d 的笔记标题" /></label>
+                <label class="field"><span>统计窗口</span>
+                  <select class="select" id="xhs-fn-window"><option value="24h">发布后 24 小时</option><option value="7d">发布后 7 天</option></select>
+                </label>
+                <label class="field"><span>曝光量</span><input class="input" id="xhs-fn-imp" placeholder="例如 3200" /></label>
+                <label class="field"><span>封面点击率 (%)</span><input class="input" id="xhs-fn-ctr" placeholder="例如 5.4" /></label>
+                <label class="field"><span>观看 / 阅读量</span><input class="input" id="xhs-fn-views" placeholder="例如 173" /></label>
+                <label class="field"><span>点赞 / 收藏 / 评论</span>
+                  <div class="xhs-triple-inputs">
+                    <input class="input" id="xhs-fn-likes" placeholder="赞" aria-label="点赞数" />
+                    <input class="input" id="xhs-fn-collects" placeholder="藏" aria-label="收藏数" />
+                    <input class="input" id="xhs-fn-comments" placeholder="评" aria-label="评论数" />
+                  </div>
+                </label>
+                <label class="field"><span>主页访客</span><input class="input" id="xhs-fn-visits" placeholder="例如 14" /></label>
+                <label class="field"><span>新增关注</span><input class="input" id="xhs-fn-follows" placeholder="例如 3" /></label>
+                <button class="btn btn-primary" id="btn-xhs-fn-diagnose">诊断漏斗断点</button>
+              </div>
+              <div id="xhs-fn-result" class="panel-soft signup-summary mt-12" role="status">录入创作中心真实漏斗数据后，系统将按单变量实验原则定位唯一待改环节。</div>
+            </div>
+            <div class="table-wrap comm-table mt-12">
+              <table class="data-table" aria-label="漏斗诊断台账">
+                <thead><tr>
+                  <th>周期 / 笔记标题</th><th>曝光 / 点击率 / 观看</th><th>赞 / 藏 / 评</th>
+                  <th>主页访客 / 新增关注</th><th>漏斗断点与唯一待改变量</th><th>下一步实验动作</th>
+                </tr></thead>
+                <tbody id="xhs-fn-tbody"></tbody>
+              </table>
+              <div class="empty-state" id="xhs-fn-empty">暂无漏斗复盘记录</div>
+            </div>
+          </div>
+
+          <!-- STAGE 5: Smart Inbound Comment Guard (来鼓AI/米多客 + reply_engine 对标) -->
+          <div id="xhs-stage-inbound" class="xhs-stage-pane hidden" role="tabpanel" aria-labelledby="xhs-tab-inbound">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>自家笔记评论智能值守与防封频控决策器</h3>
+                <span class="pill">同昵称日限 1 次 · 多变体去重轮换 · 纠纷自动转人工</span>
+              </div>
+              <div class="comm-fields">
+                <label class="field"><span>值守账号环境</span>
+                  <select class="select" id="xhs-ib-profile"><option value="">默认全局台账</option></select>
+                </label>
+                <label class="field"><span>单账号日回复上限</span><input class="input" type="number" id="xhs-ib-cap" min="1" max="200" value="40" /></label>
+                <label class="field"><span>评论用户昵称</span><input class="input" id="xhs-ib-nick" placeholder="例如：小薯同学" /></label>
+                <label class="field comm-wide"><span>读者评论原文</span><input class="input" id="xhs-ib-comment" placeholder="例如：请问这套方案自己用大概什么价格？靠谱吗？" /></label>
+                <button class="btn btn-primary" id="btn-xhs-ib-decide">生成合规回复决策</button>
+              </div>
+              <div id="xhs-ib-result" class="panel-soft signup-summary mt-12" role="status">输入或从线索池点选一条评论，系统将识别意图/强度/主体并生成零导流词的安全回复草稿。</div>
+            </div>
+            <div class="table-wrap comm-table mt-12">
+              <table class="data-table" aria-label="评论值守决策日志">
+                <thead><tr>
+                  <th>时间 / 昵称</th><th>读者评论</th><th>意图 / 强度 / 主体</th>
+                  <th>决策动作</th><th>合规回复草稿 / 转人工原因</th><th>操作</th>
+                </tr></thead>
+                <tbody id="xhs-ib-tbody"></tbody>
+              </table>
+              <div class="empty-state" id="xhs-ib-empty">今日暂无评论值守记录</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="ai-localapi-panel" role="tabpanel" aria-labelledby="ai-tab-localapi" class="hidden">
+        <div class="panel mb-14">
+          <div class="panel-header">
+            <h3>本地 API · OpenAPI 3.1</h3>
+            <button class="btn btn-secondary btn-sm" id="btn-copy-openapi-url" disabled>复制 OpenAPI 规范地址</button>
+          </div>
+          <div class="row-between">
+            <code id="api-openapi-url"></code>
+            <span class="muted">查询单个环境状态：<code>GET /profiles/{id}/status</code></span>
+          </div>
+        </div>
+
+        <!-- BitBrowser :54345 Compatibility Panel -->
+        <div class="panel compat-panel mb-14">
+          <div class="panel-header">
+            <div>
+              <h3>BitBrowser API 兼容接口</h3>
+              <p class="muted">开启后仅监听本机地址，默认端口为 <code>54345</code>。</p>
+            </div>
+            <div class="toolbar-right">
+              <span class="pill" id="compat-bit-status-pill">检测中</span>
+              <input type="number" class="input input-xs" id="compat-bit-port" value="54345" min="1024" max="65535" style="width:92px" title="兼容监听端口" />
+              <button class="btn btn-primary btn-sm" id="btn-compat-bit-toggle">开启兼容监听</button>
+            </div>
+          </div>
+          <div class="sub-tabs compact-tabs" id="compat-snippet-tabs">
+            <button class="sub-tab active" data-ctab="playwright">Playwright 对接</button>
+            <button class="sub-tab" data-ctab="selenium">Selenium 对接</button>
+            <button class="sub-tab" data-ctab="yingdao">影刀 RPA / HTTP</button>
+            <button class="btn btn-ghost btn-xs" id="btn-copy-bitbrowser" style="margin-left:auto">复制代码</button>
+          </div>
+          <pre class="code-box" id="code-bitbrowser"></pre>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>MCP 客户端配置 (stdio)</h3>
+              <button class="btn btn-ghost btn-sm" id="btn-copy-mcp">复制 JSON</button>
+            </div>
+            <pre class="code-box" id="code-mcp-json"></pre>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Playwright CDP 连接示例</h3>
+              <button class="btn btn-ghost btn-sm" id="btn-copy-cdp">复制代码</button>
+            </div>
+            <pre class="code-box" id="code-cdp-py"></pre>
+          </div>
+        </div>
+
+        <div class="panel mt-16">
+          <div class="panel-header">
+            <h3>窗口预览与调试</h3>
+            <div class="toolbar-right">
+              <select class="select" id="debug-profile-select">
+                <option value="">选择运行中的环境...</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="btn-debug-shot">刷新画面</button>
+              <button class="btn btn-secondary btn-sm" id="btn-debug-snap"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-find"/></svg> 获取页面快照</button>
+            </div>
+          </div>
+
+          <div class="debug-controls">
+            <input type="text" class="input" id="debug-url" placeholder="输入完整网址" />
+            <button class="btn btn-primary btn-sm" id="btn-debug-goto">跳转 URL</button>
+            <input type="text" class="input" id="debug-js" placeholder="() => ({webdriver: navigator.webdriver, ua: navigator.userAgent})" />
+            <button class="btn btn-secondary btn-sm" id="btn-debug-eval">执行 JS</button>
+          </div>
+
+          <div class="grid-2 mt-12">
+            <div class="preview-box">
+              <div class="preview-title">实时画面预览</div>
+              <div class="preview-stage" id="debug-preview-stage">
+                <span class="muted">启动任意环境后，选择该环境并点击「刷新画面」查看实时渲染</span>
+              </div>
+            </div>
+            <div class="preview-box">
+              <div class="preview-title">可交互元素 / JS 输出</div>
+              <div class="debug-output" id="debug-output">
+                <span class="muted">点击「获取页面快照」查看编号元素 [e1], [e2] 并可直接点击测试</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 10: System Settings / Multi-Kernel Center / Audit Logs -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-settings">
+        <div class="view-header">
+          <div>
+            <h2>全局设置</h2>
+            <p class="muted">设置启动和缓存策略，管理浏览器内核，查看操作日志。</p>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary btn-sm" id="btn-console-self-check"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-find"/></svg> 控制台自检</button>
+            <button class="btn btn-secondary btn-sm" id="btn-open-data"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-group"/></svg> 打开数据目录</button>
+            <button class="btn btn-secondary btn-sm" id="btn-open-logs"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-group"/></svg> 打开日志目录</button>
+            <button class="btn btn-secondary btn-sm" id="btn-settings-refresh"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-refresh"/></svg> 刷新系统状态</button>
+          </div>
+        </div>
+
+        <div id="memory-guard-alert" class="hidden" role="status">
+          <div>
+            <strong>防黑屏内存保护已弱化</strong>
+            <div id="memory-guard-reason"></div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-restore-memory-guard">一键恢复商业防黑屏保护</button>
+        </div>
+
+        <div class="grid-2">
+          <!-- Global Settings Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3>运行策略</h3>
+              <button class="btn btn-primary btn-sm" id="btn-save-settings">保存设置</button>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span>最大同时启动数</span>
+                <input type="number" class="input" id="set-max-concurrent" min="1" max="64" value="6" />
+              </label>
+              <label class="field">
+                <span>同一 IP 启动间隔 (ms)</span>
+                <input type="number" class="input" id="set-same-ip-stagger" min="0" max="60000" step="100" value="2500" required />
+              </label>
+              <label class="field">
+                <span>默认浏览器内核</span>
+                <select class="select" id="set-default-kernel"></select>
+              </label>
+              <label class="field">
+                <span>内核与订阅下载代理</span>
+                <input type="text" class="input" id="set-download-proxy" placeholder="留空直连，如 http://127.0.0.1:7890" />
+              </label>
+              <label class="field">
+                <span>BitBrowser 兼容端口</span>
+                <input type="number" class="input" id="set-bit-port" min="1024" max="65535" value="54345" />
+              </label>
+              <label class="field" style="grid-column: 1 / -1;">
+                <span>静态代理的前置代理</span>
+                <input type="text" class="input" id="set-proxy-chain-dialer" placeholder="auto（默认自动走本机 Clash :1080/:7890 过境防断流），或填 http://127.0.0.1:1080，填 off 强制裸连" />
+              </label>
+            </div>
+            <div class="switch-grid mt-12">
+              <label class="toggle">
+                <input type="checkbox" id="set-auto-clear-cache" />
+                <span>关闭窗口时默认自动清理浏览器缓存 (auto_clear_cache_on_stop)</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-default-auto-rotate-fp" />
+                <span>所有环境每次启动默认自动更换新指纹 (default_auto_rotate_fingerprint)</span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-bit-enabled" />
+                <span>随服务自动启用 BitBrowser :54345 兼容监听 (bitbrowser_compat_port_enabled)</span>
+              </label>
+            </div>
+            <fieldset class="memory-policy switch-grid">
+              <legend>窗口识别与启动方式</legend>
+              <label class="toggle">
+                <input type="checkbox" id="set-ai-default-silent" checked />
+                <span>AI / RPA 默认静默启动<small>AI（MCP / API / 自动化任务）自动打开的窗口在后台运行，不抢焦点。手动打开仍显示在桌面，可从屏幕墙随时接管。</small></span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-separate-taskbar-icons" checked />
+                <span>独立任务栏编号图标<small>每个窗口在 Windows 任务栏独立显示，编号和颜色与环境列表一致。</small></span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-open-workbench-tab" checked />
+                <span>启动时打开环境信息标签页<small>打开浏览器时显示离线环境卡片，方便核对窗口编号、账号与代理。</small></span>
+              </label>
+            </fieldset>
+            <fieldset class="memory-policy switch-grid">
+              <legend>多窗口内存保护</legend>
+              <label class="toggle">
+                <input type="checkbox" id="set-high-density-mode" checked />
+                <span>多窗口节省内存<small>减少多窗口运行时的图形资源和进程开销。</small></span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-auto-memory-trim" checked />
+                <span>后台窗口自动省电与内存回收<small>Windows EcoQoS + 自动释放闲置窗口物理内存</small></span>
+              </label>
+              <label class="row-between">
+                <span>最低可用虚拟内存 (MB)<small>可用虚拟内存低于此值时暂停打开新窗口（最低 1800 MB，防 Windows DWM 黑屏）</small></span>
+                <input type="number" class="input" id="set-min-free-commit" min="1800" max="65536" step="1" value="3800" required />
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-screencast-wake" checked />
+                <span>静默窗口屏幕墙微唤醒<small>多标签静默窗口暂停渲染时自动微帧唤醒；执行自动化动作期间自动避让</small></span>
+              </label>
+              <label class="row-between">
+                <span>DWM 桌面合成内存阈值 (MB)<small>高分屏常驻较高时可调至 1800–2500 MB 避免误拦截</small></span>
+                <input type="number" class="input" id="set-dwm-guard-mb" min="900" max="16384" step="50" value="900" required />
+              </label>
+            </fieldset>
+          </div>
+
+          <!-- Multi-Kernel Center Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3>内核管理</h3>
+              <div class="toolbar-right">
+                <button class="btn btn-secondary btn-xs" id="btn-install-mihomo-settings">下载 Mihomo</button>
+                <button class="btn btn-primary btn-xs" id="btn-register-kernel"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 注册本地内核</button>
+              </div>
+            </div>
+
+            <div class="progress-panel hidden mb-10" id="kernel-progress-wrap">
+              <div class="progress-head">
+                <span id="kernel-progress-msg">准备下载...</span>
+                <span class="mono" id="kernel-progress-pct">0%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="kernel-progress-bar" style="width:0%"></div></div>
+              <div class="cell-sub mono mt-4" id="kernel-progress-detail"></div>
+            </div>
+
+            <div id="kernels-list" class="stack-list"></div>
+          </div>
+        </div>
+
+        <!-- Audit Logs Panel -->
+        <div class="panel mt-16">
+          <div class="panel-header">
+            <h3>操作日志 <span class="pill" id="audit-total-pill">0 条</span></h3>
+            <div class="toolbar-right">
+              <input type="search" class="input input-sm" id="audit-search" placeholder="搜索操作 / 目标 ID / 详情..." />
+              <input type="text" class="input input-sm" id="audit-action-filter" placeholder="按 action 筛选（如 profile.start）" style="width:190px" />
+              <button class="btn btn-secondary btn-sm" id="btn-audit-search">查询</button>
+            </div>
+          </div>
+          <div class="table-wrap compact">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:160px">时间 (UTC)</th>
+                  <th style="width:150px">操作 Action</th>
+                  <th style="width:180px">目标对象</th>
+                  <th style="width:90px">执行者</th>
+                  <th>详情摘要</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination-bar mt-8">
+            <div class="pagination-info" id="audit-page-info">第 1 页</div>
+            <div class="pagination-controls">
+              <button class="btn btn-secondary btn-xs" id="btn-audit-prev">上一页</button>
+              <button class="btn btn-secondary btn-xs" id="btn-audit-next">下一页</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 11: Recycle Bin (回收站 — Preserved exact selector contract) -->
+      <!-- ================================================================ -->
+      <section class="view" id="view-recycle">
+        <div class="view-header">
+          <div>
+            <h2>回收站</h2>
+            <p class="muted">软删除的环境保留本地 Cookie 与数据目录，可随时还原或彻底清除</p>
+          </div>
+          <button class="btn btn-danger-outline" id="btn-empty-recycle">清空回收站</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>名称</th>
+                <th>原分组</th>
+                <th>删除时间</th>
+                <th>备注</th>
+                <th class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody id="recycle-tbody"></tbody>
+          </table>
+          <div class="empty-state hidden" id="recycle-empty">
+            <div class="empty-icon"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-trash"/></svg></div>
+            <div class="empty-title">回收站为空</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: Create / Edit Profile (Full 2-Column C++ Fingerprint Editor) -->
+  <!-- ====================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-profile" role="dialog" aria-modal="true" aria-labelledby="modal-profile-title">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <h3 id="modal-profile-title">新建环境</h3>
+        <button class="btn-close" data-close="modal-profile" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body profile-editor-grid">
+        <!-- Left: Configuration Tabs -->
+        <div class="editor-left">
+          <div class="sub-tabs" id="editor-tabs">
+            <button class="sub-tab active" data-etab="general">常规与账号</button>
+            <button class="sub-tab" data-etab="proxy">代理与 Clash</button>
+            <button class="sub-tab" data-etab="fp">指纹设置</button>
+            <button class="sub-tab" data-etab="ext">扩展与启动参数</button>
+          </div>
+
+          <input type="hidden" id="pf-id" />
+
+          <!-- Tab: General -->
+          <div class="etab-pane active" id="etab-general">
+            <div class="form-grid">
+              <label class="field">
+                <span>环境名称 *</span>
+                <input type="text" class="input" id="pf-name" placeholder="例如：US-Shop-01" />
+              </label>
+              <label class="field">
+                <span>所属分组</span>
+                <select class="select" id="pf-group"></select>
+              </label>
+              <label class="field">
+                <span>目标平台网址</span>
+                <input type="text" class="input" id="pf-site-url" placeholder="例如：google.com / x.com" />
+              </label>
+              <label class="field">
+                <span>标签（逗号分隔）</span>
+                <input type="text" class="input" id="pf-tags" placeholder="例如：养号,美区,主力" />
+              </label>
+              <label class="field">
+                <span>平台账号 / 邮箱</span>
+                <input type="text" class="input" id="pf-acct-user" placeholder="可选，本地 DPAPI 加密存储" />
+              </label>
+              <label class="field">
+                <span>平台密码 / 2FA Secret</span>
+                <div class="row-2">
+                  <input type="password" class="input" id="pf-acct-pass" placeholder="密码（可选）" />
+                  <input type="text" class="input" id="pf-totp" placeholder="2FA Base32 / otpauth://" />
+                </div>
+              </label>
+            </div>
+            <label class="field mt-10">
+              <span>邮箱 API 地址（可选）</span>
+              <input type="url" class="input" id="pf-email-api-url" autocomplete="off" spellcheck="false" placeholder="仅用于本环境已授权的邮箱" />
+            </label>
+            <label class="toggle hidden mt-10" id="pf-email-clear-wrap">
+              <input type="checkbox" id="pf-email-clear" /> 移除已保存的邮箱 API 地址
+            </label>
+            <label class="field mt-10">
+              <span>启动自动打开网页（每行一个 URL）</span>
+              <textarea class="textarea" id="pf-startup-urls" rows="2" placeholder="每行一个启动页面地址"></textarea>
+            </label>
+            <label class="field mt-10">
+              <span>备注</span>
+              <textarea class="textarea" id="pf-notes" rows="2" placeholder="记录账号用途、注册日期、注意事项..."></textarea>
+            </label>
+          </div>
+
+          <!-- Tab: Proxy & Clash & Dynamic Extract -->
+          <div class="etab-pane" id="etab-proxy">
+            <div class="radio-pills" id="pf-proxy-mode">
+              <label><input type="radio" name="pmode" value="direct" checked /><span>直连（无代理）</span></label>
+              <label><input type="radio" name="pmode" value="custom" /><span>自定义代理</span></label>
+              <label><input type="radio" name="pmode" value="pool" /><span>代理池选择</span></label>
+              <label><input type="radio" name="pmode" value="clash" /><span>Clash 订阅节点</span></label>
+              <label><input type="radio" name="pmode" value="dynamic" /><span>动态提取 IP URL</span></label>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-fill-local-proxy">填入本机代理 (127.0.0.1:1080)</button>
+            </div>
+
+            <div class="pmode-box hidden" id="pbox-custom">
+              <label class="field">
+                <span>代理 URL（支持 http / https / socks5 内联账号密码）</span>
+                <div class="row-inline">
+                  <input type="text" class="input" id="pf-proxy" placeholder="socks5://user:pass@host:port" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-check-inline-proxy">检测代理</button>
+                </div>
+              </label>
+              <div class="check-result" id="inline-proxy-result"></div>
+            </div>
+
+            <div class="pmode-box hidden" id="pbox-pool">
+              <label class="field">
+                <span>从代理池选择</span>
+                <select class="select" id="pf-proxy-id"></select>
+              </label>
+            </div>
+
+            <div class="pmode-box hidden" id="pbox-clash">
+              <label class="field">
+                <span>限定订阅（可选）</span>
+                <select class="select" id="pf-clash-sub"></select>
+              </label>
+              <div class="form-grid">
+                <label class="field">
+                  <span>指定具体节点（留空则按右侧正则自动选）</span>
+                  <select class="select" id="pf-clash-node"></select>
+                </label>
+                <label class="field">
+                  <span>或按地区正则自动分配</span>
+                  <input type="text" class="input" id="pf-clash-filter" placeholder="例如：US|美国 或 JP|日本" />
+                </label>
+              </div>
+              <p class="muted mt-8">启动时，Mihomo 将为此环境分配独立的本地端口。</p>
+            </div>
+
+            <div class="pmode-box hidden" id="pbox-dynamic">
+              <label class="field">
+                <span>动态代理提取 API URL（启动时实时提取最新住宅/轮换代理）</span>
+                <div class="row-inline">
+                  <input type="text" class="input" id="pf-dynamic-proxy-url" placeholder="输入服务商提供的提取地址" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-check-dynamic-proxy">测试提取</button>
+                </div>
+              </label>
+              <div class="check-result" id="dynamic-proxy-result"></div>
+            </div>
+
+            <div class="switch-row mt-12">
+              <label class="toggle">
+                <input type="checkbox" id="pf-geoip" checked />
+                <span>开启 GeoIP 自动对齐（自动根据代理出口 IP 匹配时区、语言与 WebRTC IP）</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Tab: Full C++ Fingerprint Switches -->
+          <div class="etab-pane" id="etab-fp">
+            <div class="form-grid">
+              <label class="field">
+                <span>浏览器内核版本 (kernel_id)</span>
+                <select class="select" id="pf-kernel-id">
+                  <option value="">跟随系统默认内核</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>操作系统</span>
+                <select class="select fp-watch" id="pf-platform">
+                  <option value="windows">Windows</option>
+                  <option value="macos">macOS</option>
+                  <option value="linux">Linux</option>
+                </select>
+              </label>
+              <div class="field">
+                <label class="field-head" for="pf-seed">指纹种子 (Seed)</label>
+                <div class="row-inline">
+                  <input type="text" class="input fp-watch" id="pf-seed" placeholder="留空自动随机生成" />
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-random-seed" title="仅修改当前草稿，保存后生效"><span id="btn-rand-seed">随机生成新种子</span></button>
+                </div>
+              </div>
+              <label class="field">
+                <span>硬件锚点 (anchor，可选)</span>
+                <input type="text" class="input fp-watch" id="pf-anchor" placeholder="例如：rtx4070 / m2-pro（留空由种子决定）" />
+              </label>
+              <label class="field">
+                <span>浏览器语言（开启 GeoIP 时可留空）</span>
+                <input type="text" class="input fp-watch" id="pf-locale" placeholder="留空则跟随代理 GeoIP 自动匹配当地语言" />
+              </label>
+              <label class="field">
+                <span>时区（开启 GeoIP 时可留空）</span>
+                <input type="text" class="input fp-watch" id="pf-timezone" placeholder="America/New_York / Asia/Tokyo" />
+              </label>
+              <label class="field">
+                <span>CPU 核数覆盖</span>
+                <select class="select fp-watch" id="pf-cpu">
+                  <option value="">自动（种子拟真）</option>
+                  <option value="4">4 核</option>
+                  <option value="8">8 核</option>
+                  <option value="12">12 核</option>
+                  <option value="16">16 核</option>
+                  <option value="24">24 核</option>
+                  <option value="32">32 核</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>内存覆盖 GB</span>
+                <select class="select fp-watch" id="pf-ram">
+                  <option value="">自动（种子拟真）</option>
+                  <option value="4">4 GB</option>
+                  <option value="8">8 GB</option>
+                  <option value="16">16 GB</option>
+                  <option value="32">32 GB</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>虚拟屏幕分辨率（宽 × 高）</span>
+                <div class="row-2">
+                  <input type="number" class="input fp-watch" id="pf-screen-width" placeholder="宽 如 1920" min="320" max="7680" />
+                  <input type="number" class="input fp-watch" id="pf-screen-height" placeholder="高 如 1080" min="240" max="4320" />
+                </div>
+              </label>
+              <label class="field">
+                <span>窗口尺寸 (window_size)</span>
+                <input type="text" class="input" id="pf-window-size" placeholder="例如：1366,800" />
+              </label>
+              <label class="field">
+                <span>GPU 厂商覆盖 (gpu_vendor)</span>
+                <input type="text" class="input fp-watch" id="pf-gpu-vendor" placeholder="留空自动，如 Google Inc. (NVIDIA)" />
+              </label>
+              <label class="field">
+                <span>GPU 渲染器覆盖 (gpu_renderer)</span>
+                <input type="text" class="input fp-watch" id="pf-gpu-renderer" placeholder="留空自动，如 ANGLE (NVIDIA GeForce RTX 3060...)" />
+              </label>
+              <label class="field">
+                <span>指定 WebRTC IP (webrtc_ip)</span>
+                <input type="text" class="input fp-watch" id="pf-webrtc-ip" placeholder="留空自动 / auto / 或填写指定公网 IP" />
+              </label>
+              <label class="field">
+                <span>WebRTC UDP 策略</span>
+                <select class="select fp-watch" id="pf-webrtc-udp">
+                  <option value="">默认（代理替换 IP / 跟随代理）</option>
+                  <option value="block">禁用非代理 UDP（高隐私）</option>
+                  <option value="direct">直连</option>
+                </select>
+              </label>
+              <label class="field" style="grid-column:1 / -1">
+                <span>地理位置经纬度 (geolocation: lat,lon,accuracy)</span>
+                <input type="text" class="input fp-watch" id="pf-geolocation" placeholder="例如：37.7749,-122.4194,100（留空不伪造）" />
+              </label>
+            </div>
+            <div class="switch-grid-2 mt-12">
+              <label class="toggle"><input type="checkbox" class="fp-watch" id="pf-noise" checked /><span>Canvas / WebGL 噪点保护</span></label>
+              <label class="toggle"><input type="checkbox" class="fp-watch" id="pf-gpu-host" /><span>使用宿主机真实 GPU (gpu_host)</span></label>
+              <label class="toggle"><input type="checkbox" id="pf-humanize" checked /><span>模拟鼠标移动和键盘输入</span></label>
+              <label class="toggle"><input type="checkbox" id="pf-headless" /><span>无头模式 (Headless)</span></label>
+              <label class="toggle"><input type="checkbox" id="pf-auto-rotate-fp" /><span>每次启动自动更换新指纹</span></label>
+              <label class="toggle"><input type="checkbox" id="pf-auto-clear-cache" /><span>关闭时自动清理缓存 (auto_clear_cache)</span></label>
+            </div>
+          </div>
+
+          <!-- Tab: Extensions & Extra CLI Args -->
+          <div class="etab-pane" id="etab-ext">
+            <div class="field">
+              <span>选择此环境的扩展。全局扩展将自动加载。</span>
+              <div class="checklist-box" id="pf-extensions-checklist">
+                <div class="muted">应用中心暂无插件，可先在左侧「应用中心」导入 .crx / .zip</div>
+              </div>
+            </div>
+            <label class="field mt-10">
+              <span>自定义本地扩展目录路径（每行一个，可选）</span>
+              <textarea class="textarea mono" id="pf-extra-ext-paths" rows="2" placeholder="每行一个已解压扩展目录"></textarea>
+            </label>
+            <label class="field mt-10">
+              <span>额外 Chromium 启动参数 extra_args（每行一个开关）</span>
+              <textarea class="textarea mono" id="pf-extra-args" rows="3" placeholder="--mute-audio&#10;--disable-notifications"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <!-- Live fingerprint overview -->
+        <div class="editor-right">
+          <div class="fp-card">
+            <div class="fp-card-header">
+              <span>指纹概览</span>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-fp-refresh">换新指纹</button>
+            </div>
+            <div class="fp-card-body" id="fp-overview-list" tabindex="0" aria-label="指纹概览详情">
+              <div class="muted">正在加载指纹概览…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-profile">取消</button>
+        <button class="btn btn-primary" id="btn-save-profile">保存环境</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Batch Create Profiles -->
+  <div class="modal-backdrop hidden" id="modal-batch-create">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3>批量创建环境</h3>
+        <button class="btn-close" data-close="modal-batch-create" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <label class="field">
+            <span>名称前缀</span>
+            <input type="text" class="input" id="bc-prefix" value="US-Worker" />
+          </label>
+          <label class="field">
+            <span>创建数量 (1-100)</span>
+            <input type="number" class="input" id="bc-count" value="5" min="1" max="100" />
+          </label>
+          <label class="field">
+            <span>目标分组</span>
+            <select class="select" id="bc-group"></select>
+          </label>
+          <label class="field">
+            <span>操作系统</span>
+            <select class="select" id="bc-platform">
+              <option value="windows">Windows</option>
+              <option value="macos">macOS</option>
+              <option value="linux">Linux</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Clash 地区正则（可选）</span>
+            <input type="text" class="input" id="bc-clash-filter" placeholder="例如：US|美国" />
+          </label>
+          <label class="field">
+            <span>默认语言（开启 GeoIP 可留空）</span>
+            <input type="text" class="input" id="bc-locale" placeholder="留空则跟随代理 GeoIP 自动匹配当地语言" />
+          </label>
+        </div>
+        <div class="switch-grid mt-12">
+          <label class="toggle"><input type="checkbox" id="bc-geoip" checked /><span>GeoIP 自动对齐时区/语言/WebRTC</span></label>
+          <label class="toggle"><input type="checkbox" id="bc-auto-rotate-fp" /><span>开启每次启动自动更换新指纹</span></label>
+          <label class="toggle"><input type="checkbox" id="bc-headless" /><span>默认无头模式</span></label>
+        </div>
+        <p class="muted mt-12">每个环境单独生成指纹种子。种子不同，GPU 型号、核心数等硬件参数仍可能相同。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-batch-create">取消</button>
+        <button class="btn btn-primary" id="btn-do-batch-create">批量创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Cookies Import / Export (Multi-Format + File Download) -->
+  <div class="modal-backdrop hidden" id="modal-cookies">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3 id="modal-cookies-title">Cookie 导入 / 导出</h3>
+        <button class="btn-close" data-close="modal-cookies" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="ck-profile-id" />
+        <div class="form-grid">
+          <label class="field">
+            <span>默认域名（仅 Header 格式导入需要）</span>
+            <input type="text" class="input" id="ck-domain" placeholder="例如：.example.com" />
+          </label>
+          <label class="field">
+            <span>导出格式</span>
+            <select class="select" id="ck-export-format">
+              <option value="json">JSON 数组 (Playwright / EditThisCookie)</option>
+              <option value="netscape">Netscape (cookies.txt)</option>
+              <option value="header">Header (name=value;)</option>
+            </select>
+          </label>
+        </div>
+        <label class="field mt-10">
+          <span>Cookie 内容（支持 JSON 数组 / Netscape cookies.txt / name=value;）</span>
+          <textarea class="textarea mono" id="ck-text" rows="10" placeholder='[{"name":"sid","value":"abc","domain":".example.com","path":"/"}]'></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-ck-export">读取当前环境 Cookie</button>
+        <button class="btn btn-secondary" id="btn-ck-download"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-download"/></svg> 下载文件</button>
+        <button class="btn btn-primary" id="btn-ck-import">导入到环境</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-explain">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>指纹解释</h3>
+        <button class="btn-close" data-close="modal-explain" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <pre class="modal-body code-box" id="profile-explanation"></pre>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Clear Cache -->
+  <div class="modal-backdrop hidden" id="modal-cache">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="cache-title">清理选中环境本地数据</h3>
+        <button class="btn-close" data-close="modal-cache" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">清理前将关闭所选的运行中环境。</p>
+        <div class="stack-checks mt-10">
+          <label class="toggle"><input type="checkbox" class="cache-type" value="cache" checked /><span>浏览器缓存 (Cache / CodeCache / GPUCache)</span></label>
+          <label class="toggle"><input type="checkbox" class="cache-type" value="cookies" /><span>Cookies</span></label>
+          <label class="toggle"><input type="checkbox" class="cache-type" value="local_storage" /><span>LocalStorage / SessionStorage</span></label>
+          <label class="toggle"><input type="checkbox" class="cache-type" value="indexeddb" /><span>IndexedDB</span></label>
+          <label class="toggle"><input type="checkbox" class="cache-type" value="history" /><span>历史记录 (History)</span></label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-cache">取消</button>
+        <button class="btn btn-danger-outline" id="btn-do-clear-cache">确认清理</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-proxy-edit">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="proxy-edit-title">
+      <div class="modal-header">
+        <h3 id="proxy-edit-title">编辑代理</h3>
+        <button class="btn-close" data-close="modal-proxy-edit" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body form-grid">
+        <input type="hidden" id="px-id" />
+        <label class="field"><span>名称</span><input class="input" id="px-name" /></label>
+        <label class="field"><span>协议</span>
+          <select class="select" id="px-type"><option>socks5</option><option>http</option><option>https</option></select>
+        </label>
+        <label class="field"><span>主机</span><input class="input" id="px-host" required /></label>
+        <label class="field"><span>端口</span><input type="number" class="input" id="px-port" min="1" max="65535" required /></label>
+        <label class="field"><span>备注</span><input class="input" id="px-remark" /></label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-proxy-edit">取消</button>
+        <button class="btn btn-primary" id="btn-save-proxy">保存代理</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Batch Import Proxies -->
+  <div class="modal-backdrop hidden" id="modal-proxy-import">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3>批量导入代理到代理池</h3>
+        <button class="btn-close" data-close="modal-proxy-import" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>默认协议（用于无协议前缀的 <code>ip:port:user:pass</code> 行）</span>
+          <select class="select" id="pi-type">
+            <option value="socks5">SOCKS5</option>
+            <option value="http">HTTP</option>
+            <option value="https">HTTPS</option>
+          </select>
+        </label>
+        <label class="field mt-10">
+          <span>每行一条代理（支持 <code>host:port:user:pass</code>、<code>socks5://u:p@h:p</code>、<code>协议://主机:端口 #备注</code>）</span>
+          <textarea class="textarea mono" id="pi-text" rows="8" placeholder="1.2.3.4:1080:user:pass #美国住宅&#10;socks5://user:pass@5.6.7.8:1080 #日本静态"></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-proxy-import">取消</button>
+        <button class="btn btn-primary" id="btn-do-proxy-import">导入代理</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: Add Clash Subscription -->
+  <div class="modal-backdrop hidden" id="modal-clash-sub">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3>导入 Clash / Mihomo 订阅</h3>
+        <button class="btn-close" data-close="modal-clash-sub" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>订阅名称</span>
+          <input type="text" class="input" id="cs-name" placeholder="例如：主力机场" />
+        </label>
+        <label class="field mt-10">
+          <span>订阅链接 URL（标准 Clash YAML 或 Base64 节点链接）</span>
+          <input type="text" class="input" id="cs-url" placeholder="输入订阅地址" />
+        </label>
+        <label class="field mt-10">
+          <span>拉取代理（可选，留空自动直连或走本地代理）</span>
+          <input type="text" class="input" id="cs-fetch-proxy" autocomplete="off" placeholder="http://127.0.0.1:7890" />
+        </label>
+        <label class="field mt-10">
+          <span>或直接粘贴 YAML / Base64 节点文本（填写 URL 时可留空）</span>
+          <textarea class="textarea mono" id="cs-yaml" rows="6" placeholder="proxies:&#10;  - name: ..."></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-clash-sub">取消</button>
+        <button class="btn btn-primary" id="btn-do-clash-sub">导入并解析</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: Engine Manager (One-click Chromium 159 & Mihomo Installer + Progress) -->
+  <div class="modal-backdrop hidden" id="modal-engine">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>内核管理</h3>
+        <button class="btn-close" data-close="modal-engine" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="stack-list">
+          <div class="stack-item">
+            <div>
+              <b>Chromium 159 指纹内核</b>
+              <div class="cell-sub">浏览器内核 · SHA-256 校验</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-inst-chrome">下载 / 重装</button>
+          </div>
+          <div class="stack-item">
+            <div>
+              <b>Mihomo (Clash.Meta) 路由内核</b>
+              <div class="cell-sub">管理 Clash 订阅和路由</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btn-inst-mihomo">下载 / 重装</button>
+          </div>
+        </div>
+        <div class="progress-track mt-12 hidden" id="engine-progress-track">
+          <div class="progress-fill" id="engine-progress-fill" style="width:0%"></div>
+        </div>
+        <div class="mt-10 muted" id="engine-install-msg">从 GitHub Releases 下载并校验 SHA-256。</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-engine">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: Reusable Native Input / Select Dialog -->
+  <div class="modal-backdrop hidden" id="modal-input">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="mi-title">输入</h3>
+        <button class="btn-close" data-close="modal-input" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field" id="mi-text-wrap">
+          <span id="mi-label">内容</span>
+          <input type="text" class="input" id="mi-text" />
+        </label>
+        <label class="field hidden" id="mi-select-wrap">
+          <span id="mi-select-label">选择项</span>
+          <select class="select" id="mi-select"></select>
+        </label>
+        <label class="field hidden mt-12" id="mi-note-wrap">
+          <span>备注（可选）</span>
+          <input type="text" class="input" id="mi-note" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-input">取消</button>
+        <button class="btn btn-primary" id="mi-confirm">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: CSV / JSON Batch Profile Transfer -->
+  <div class="modal-backdrop hidden" id="modal-transfer">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3>环境批量导入 / 导出 (CSV / JSON)</h3>
+        <button class="btn-close" data-close="modal-transfer" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="panel-soft">
+          <div class="panel-header">
+            <h3>导出环境列表</h3>
+            <button class="btn btn-ghost btn-xs" id="btn-dl-csv-tpl">下载 CSV 模板</button>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>导出格式</span>
+              <select class="select" id="tr-export-fmt">
+                <option value="csv">CSV 表格 (Excel 兼容)</option>
+                <option value="json">JSON 完整配置</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>导出范围</span>
+              <select class="select" id="tr-export-scope">
+                <option value="all">全部未删除环境</option>
+                <option value="selected">仅当前已勾选环境</option>
+              </select>
+            </label>
+          </div>
+          <div class="row-between mt-10">
+            <label class="toggle"><input type="checkbox" id="tr-export-secrets" /><span>包含账号密码与 2FA 密钥</span></label>
+            <button class="btn btn-primary btn-sm" id="btn-do-export-profiles">立即导出下载</button>
+          </div>
+        </div>
+
+        <div class="panel-soft mt-12">
+          <div class="panel-header"><h3>导入环境列表</h3></div>
+          <div class="form-grid">
+            <label class="field">
+              <span>文件格式</span>
+              <select class="select" id="tr-import-fmt">
+                <option value="csv">CSV</option>
+                <option value="json">JSON</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>默认归属分组</span>
+              <select class="select" id="tr-import-group"></select>
+            </label>
+          </div>
+          <label class="field mt-10">
+            <span>选择本地 CSV / JSON 文件</span>
+            <input type="file" class="input" id="tr-import-file" accept=".csv,.json,text/csv,application/json" />
+          </label>
+          <label class="field mt-10">
+            <span>或直接粘贴 CSV / JSON 文本（未选文件时生效）</span>
+            <textarea class="textarea mono" id="tr-import-text" rows="5" placeholder="name,platform,proxy,site_url,account_user..."></textarea>
+          </label>
+          <div class="row-between mt-10">
+            <div class="row-inline">
+              <label class="toggle"><input type="checkbox" id="tr-import-preserve" checked /><span>保留原 ID</span></label>
+              <label class="toggle"><input type="checkbox" id="tr-import-overwrite" /><span>覆盖同名/同 ID</span></label>
+            </div>
+            <button class="btn btn-success btn-sm" id="btn-do-import-profiles">执行导入</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-transfer">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 10: Portable .zip Profile Bundle Migration -->
+  <div class="modal-backdrop hidden" id="modal-bundle">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3>环境迁移包（配置、Cookie 和本地存储）</h3>
+        <button class="btn-close" data-close="modal-bundle" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="panel-soft">
+          <div class="panel-header"><h3>打包导出 .zip 迁移包</h3></div>
+          <p class="muted" id="bundle-export-hint">将导出当前勾选的环境（若未勾选则打包当前页全部环境）。</p>
+          <div class="form-grid mt-8">
+            <label class="field">
+              <span>可选加密密码（留空不加密）</span>
+              <input type="password" class="input" id="bd-export-pass" placeholder="用于跨机安全传输" />
+            </label>
+            <div class="switch-grid" style="justify-content:center">
+              <label class="toggle"><input type="checkbox" id="bd-export-storage" /><span>包含 Cookie 与本地数据目录</span></label>
+              <label class="toggle"><input type="checkbox" id="bd-export-portable" checked /><span>跨机便携化模式</span></label>
+            </div>
+          </div>
+          <div class="mt-10" style="text-align:right">
+            <button class="btn btn-primary btn-sm" id="btn-do-bundle-export">导出 .zip 下载</button>
+          </div>
+        </div>
+
+        <div class="panel-soft mt-12">
+          <div class="panel-header"><h3>导入 .zip 迁移包</h3></div>
+          <div class="form-grid">
+            <label class="field">
+              <span>上传 .zip 文件</span>
+              <input type="file" class="input" id="bd-import-file" accept=".zip,application/zip" />
+            </label>
+            <label class="field">
+              <span>或填写本机 .zip 绝对路径</span>
+              <input type="text" class="input" id="bd-import-path" placeholder="选择迁移包文件" />
+            </label>
+            <label class="field">
+              <span>解密密码（如导出时设置了密码）</span>
+              <input type="password" class="input" id="bd-import-pass" placeholder="未加密留空" />
+            </label>
+            <label class="field">
+              <span>导入到分组（留空保持原分组）</span>
+              <select class="select" id="bd-import-group"></select>
+            </label>
+          </div>
+          <div class="row-between mt-10">
+            <div class="row-inline">
+              <label class="toggle"><input type="checkbox" id="bd-import-preserve" checked /><span>保留原 ID</span></label>
+              <label class="toggle"><input type="checkbox" id="bd-import-overwrite" /><span>覆盖已存在环境</span></label>
+            </div>
+            <button class="btn btn-success btn-sm" id="btn-do-bundle-import">导入迁移包</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-bundle">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 11: Group Create / Edit -->
+  <div class="modal-backdrop hidden" id="modal-group">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-group-title">新建分组</h3>
+        <button class="btn-close" data-close="modal-group" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="grp-id" />
+        <label class="field">
+          <span>分组名称 *</span>
+          <input type="text" class="input" id="grp-name" placeholder="例如：美区电商组" />
+        </label>
+        <label class="field mt-10">
+          <span>排序权重（越小越靠前）</span>
+          <input type="number" class="input" id="grp-sort" value="10" />
+        </label>
+        <label class="field mt-10">
+          <span>备注</span>
+          <input type="text" class="input" id="grp-remark" placeholder="可选备注说明" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-group">取消</button>
+        <button class="btn btn-primary" id="btn-save-group">保存分组</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 12: Dynamic Proxy Extract Preview -->
+  <div class="modal-backdrop hidden" id="modal-proxy-extract">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3>动态提取 IP 模板测试</h3>
+        <button class="btn-close" data-close="modal-proxy-extract" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>动态代理提取 API URL（支持纯文本 ip:port / JSON 返回，支持 {{var}} 模板变量）</span>
+          <input type="text" class="input" id="pe-url" placeholder="输入提取地址，可用 {{region}} 代表地区" />
+        </label>
+        <div class="form-grid mt-10">
+          <label class="field">
+            <span>默认协议</span>
+            <select class="select" id="pe-type">
+              <option value="socks5">SOCKS5</option>
+              <option value="http">HTTP</option>
+              <option value="https">HTTPS</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>模板变量 JSON（可选）</span>
+            <input type="text" class="input mono" id="pe-vars" placeholder='{"region": "us"}' />
+          </label>
+        </div>
+        <div class="mt-12">
+          <pre class="code-box" id="pe-result">点击「测试提取」验证代理商 API 返回解析结果</pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-proxy-extract">关闭</button>
+        <button class="btn btn-primary" id="btn-do-proxy-extract">测试提取</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 13: Import Extension (.crx / .zip / Local Folder) -->
+  <div class="modal-backdrop hidden" id="modal-ext-import">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3>导入浏览器扩展 (.crx / .zip / 本地目录)</h3>
+        <button class="btn-close" data-close="modal-ext-import" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="radio-pills" id="ext-import-mode">
+          <label><input type="radio" name="extmode" value="upload" checked /><span>上传 .crx / .zip 文件</span></label>
+          <label><input type="radio" name="extmode" value="folder" /><span>本机目录 / 文件路径</span></label>
+        </div>
+        <div id="ext-box-upload" class="mt-10">
+          <label class="field">
+            <span>选择 .crx 或 .zip 扩展包</span>
+            <input type="file" class="input" id="ext-file" accept=".crx,.zip" />
+          </label>
+        </div>
+        <div id="ext-box-folder" class="mt-10 hidden">
+          <label class="field">
+            <span>本机已解压目录或 .crx/.zip 绝对路径</span>
+            <input type="text" class="input mono" id="ext-source-path" placeholder="选择扩展目录或压缩包" />
+          </label>
+          <div class="native-pickers">
+            <button type="button" class="btn btn-secondary btn-xs hidden" data-picker="pick_folder" data-input="ext-source-path"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-group"/></svg> 浏览选择目录…</button>
+            <button type="button" class="btn btn-secondary btn-xs hidden" data-picker="pick_file" data-input="ext-source-path"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-group"/></svg> 浏览选择扩展包…</button>
+          </div>
+        </div>
+        <div class="form-grid mt-10">
+          <label class="field">
+            <span>固定 Key Seed（可选，用于确定性 Extension ID）</span>
+            <input type="text" class="input" id="ext-key-seed" placeholder="留空自动基于名称生成" />
+          </label>
+          <div class="switch-grid" style="justify-content:center">
+            <label class="toggle"><input type="checkbox" id="ext-enabled-global" /><span>导入后全局启用</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-ext-import">取消</button>
+        <button class="btn btn-primary" id="btn-do-ext-import">导入并解析</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 14: Extension Scope Assignment (Group / Profile) -->
+  <div class="modal-backdrop hidden" id="modal-ext-assign">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3 id="modal-ext-assign-title">配置扩展生效范围</h3>
+        <button class="btn-close" data-close="modal-ext-assign" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="ext-assign-id" />
+        <label class="toggle"><input type="checkbox" id="ext-assign-global" /><span><b>全局启用</b>（所有环境启动时自动加载此扩展）</span></label>
+        <div class="grid-2 mt-12">
+          <div class="field">
+            <span>按分组启用</span>
+            <div class="checklist-box" id="ext-assign-groups"></div>
+          </div>
+          <div class="field">
+            <span>按指定环境启用</span>
+            <div class="checklist-box" id="ext-assign-profiles"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-ext-assign">取消</button>
+        <button class="btn btn-primary" id="btn-save-ext-assign">保存分配</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 15: Create / Edit Bookmark Set -->
+  <div class="modal-backdrop hidden" id="modal-bookmark">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3 id="modal-bm-title">新建书签集合</h3>
+        <button class="btn-close" data-close="modal-bookmark" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bm-id" />
+        <label class="field">
+          <span>书签集合名称 *</span>
+          <input type="text" class="input" id="bm-name" placeholder="例如：跨境电商常用书签" />
+        </label>
+        <label class="field mt-10">
+          <span>书签条目（每行一条，格式：<code>标题 | URL | 文件夹(可选)</code>）</span>
+          <textarea class="textarea mono" id="bm-items-text" rows="9" placeholder="标题 | 完整网址 | 文件夹（每行一条）"></textarea>
+        </label>
+        <div class="cell-sub mt-6" id="bm-parse-hint">提示：使用竖线 <code>|</code> 分隔，至少需要提供 URL。</div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-bookmark">取消</button>
+        <button class="btn btn-primary" id="btn-save-bookmark">保存书签集</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 16: Apply Bookmark Set to Group / Profiles -->
+  <div class="modal-backdrop hidden" id="modal-bm-apply">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3 id="modal-bm-apply-title">下发书签集到环境</h3>
+        <button class="btn-close" data-close="modal-bm-apply" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bm-apply-tid" />
+        <p class="muted">只向已停止的环境写入书签，运行中的环境将跳过。</p>
+        <div class="form-grid mt-10">
+          <label class="field">
+            <span>快捷按分组选中已停止环境</span>
+            <div class="row-inline">
+              <select class="select" id="bm-apply-group"></select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-bm-select-group">选中该组</button>
+            </div>
+          </label>
+          <div class="switch-grid" style="justify-content:center">
+            <label class="toggle"><input type="checkbox" id="bm-apply-merge" checked /><span>与现有书签合并（取消则覆盖）</span></label>
+          </div>
+        </div>
+        <div class="field mt-10">
+          <span>目标环境列表</span>
+          <div class="checklist-box" id="bm-apply-profiles"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-bm-apply">取消</button>
+        <button class="btn btn-primary" id="btn-do-bm-apply">立即下发书签</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 17: RPA Workflow Visual Builder / JSON / Schedule Editor -->
+  <div class="modal-backdrop hidden" id="modal-rpa-editor">
+    <div class="modal modal-xl">
+      <div class="modal-header">
+        <h3 id="modal-rpa-title">新建 RPA 工作流</h3>
+        <button class="btn-close" data-close="modal-rpa-editor" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rpa-id" />
+        <div class="form-grid">
+          <label class="field">
+            <span>工作流名称 *</span>
+            <input type="text" class="input" id="rpa-name" placeholder="例如：每日自动巡检与截图" />
+          </label>
+          <label class="field">
+            <span>描述</span>
+            <input type="text" class="input" id="rpa-desc" placeholder="简述该自动化流程用途" />
+          </label>
+        </div>
+
+        <div class="sub-tabs mt-12" id="rpa-editor-tabs">
+          <button class="sub-tab active" data-rtab="visual">可视化步骤编排</button>
+          <button class="sub-tab" data-rtab="json">JSON 源码与变量</button>
+          <button class="sub-tab" data-rtab="schedule">定时计划任务</button>
+        </div>
+
+        <!-- Visual Builder Pane -->
+        <div class="rtab-pane active" id="rtab-visual">
+          <div class="row-between mb-10">
+            <div class="row-inline">
+              <select class="select" id="rpa-add-step-type">
+                <option value="goto">打开网址 (goto)</option>
+                <option value="wait">等待延时 (wait)</option>
+                <option value="click">拟人点击 (click)</option>
+                <option value="type">拟人输入 (type)</option>
+                <option value="press_key">按键 (press_key)</option>
+                <option value="scroll">拟人滚动 (scroll)</option>
+                <option value="eval_js">执行 JS (eval_js)</option>
+                <option value="extract">提取元素 (extract)</option>
+                <option value="assert">结果断言 (assert)</option>
+                <option value="screenshot">页面截图 (screenshot)</option>
+                <option value="totp_type">自动填 2FA 码 (totp_type)</option>
+                <option value="if_selector">条件分支 (if_selector)</option>
+                <option value="loop">循环执行 (loop)</option>
+                <option value="clear_cookies">清理 Cookie (clear_cookies)</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-rpa-add-step"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 添加步骤</button>
+            </div>
+            <span class="muted">支持 <code>{{profile.account_user}}</code>、<code>{{var}}</code> 模板变量</span>
+          </div>
+          <div class="stack-list" id="rpa-steps-builder"></div>
+        </div>
+
+        <!-- JSON & Variables Pane -->
+        <div class="rtab-pane" id="rtab-json">
+          <div class="grid-2">
+            <label class="field">
+              <span>步骤列表 JSON (steps)</span>
+              <textarea class="textarea mono" id="rpa-steps-json" rows="14"></textarea>
+            </label>
+            <label class="field">
+              <span>默认变量 JSON (variables)</span>
+              <textarea class="textarea mono" id="rpa-vars-json" rows="14">{}</textarea>
+            </label>
+          </div>
+        </div>
+
+        <!-- Schedule Pane -->
+        <div class="rtab-pane" id="rtab-schedule">
+          <label class="toggle"><input type="checkbox" id="rpa-sched-enabled" /><span><b>启用自动定时调度</b></span></label>
+          <div class="form-grid mt-12">
+            <label class="field">
+              <span>调度类型</span>
+              <select class="select" id="rpa-sched-type">
+                <option value="interval">按固定间隔（每 N 分钟）</option>
+                <option value="daily">每日定时 (UTC HH:MM)</option>
+              </select>
+            </label>
+            <label class="field" id="rpa-sched-interval-wrap">
+              <span>间隔分钟数</span>
+              <input type="number" class="input" id="rpa-sched-interval" min="1" value="60" />
+            </label>
+            <label class="field hidden" id="rpa-sched-daily-wrap">
+              <span>每日时间 (HH:MM UTC)</span>
+              <input type="text" class="input" id="rpa-sched-daily" value="09:00" placeholder="09:30" />
+            </label>
+            <label class="field">
+              <span>并发数</span>
+              <input type="number" class="input" id="rpa-sched-conc" min="1" max="20" value="2" />
+            </label>
+          </div>
+          <div class="field mt-10">
+            <span>定时运行目标环境</span>
+            <div class="checklist-box" id="rpa-sched-profiles"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <label class="toggle" style="margin-right:auto"><input type="checkbox" id="rpa-enabled" checked /><span>启用该工作流</span></label>
+        <button class="btn btn-secondary" data-close="modal-rpa-editor">取消</button>
+        <button class="btn btn-primary" id="btn-save-rpa">保存工作流</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 18: Run RPA Workflow -->
+  <div class="modal-backdrop hidden" id="modal-rpa-run">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3 id="modal-rpa-run-title">运行 RPA 工作流</h3>
+        <button class="btn-close" data-close="modal-rpa-run" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rpa-run-wid" />
+        <div class="field">
+          <div class="field-head">
+            <span>选择执行目标环境</span>
+            <button type="button" class="btn btn-ghost btn-xs" id="btn-rpa-run-sel-all">全选</button>
+          </div>
+          <div class="checklist-box" id="rpa-run-profiles"></div>
+        </div>
+        <div class="form-grid mt-10">
+          <label class="field">
+            <span>并发执行窗口数</span>
+            <input type="number" class="input" id="rpa-run-conc" min="1" max="20" value="3" />
+          </label>
+          <label class="field">
+            <span>覆盖变量 JSON（可选）</span>
+            <input type="text" class="input mono" id="rpa-run-vars" placeholder='{"target_url": "完整网址"}' />
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-rpa-run">取消</button>
+        <button class="btn btn-primary" id="btn-do-rpa-run"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-play"/></svg> 立即开始运行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 19: RPA Run Log Detail -->
+  <div class="modal-backdrop hidden" id="modal-rpa-log">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-rpa-log-title">RPA 执行步骤日志</h3>
+        <button class="btn-close" data-close="modal-rpa-log" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div id="rpa-log-body"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-rpa-log">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 20: Register Local Custom Kernel -->
+  <div class="modal-backdrop hidden" id="modal-kernel-register">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3>注册本地自定义内核</h3>
+        <button class="btn-close" data-close="modal-kernel-register" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>内核 ID *（仅字母数字与 - _ .）</span>
+          <input type="text" class="input mono" id="kr-id" placeholder="例如：chrome-160-custom" />
+        </label>
+        <label class="field mt-10">
+          <span>显示名称 *</span>
+          <input type="text" class="input" id="kr-name" placeholder="例如：Chromium 160 Custom" />
+        </label>
+        <label class="field mt-10">
+          <span>版本号</span>
+          <input type="text" class="input" id="kr-version" placeholder="160.0.0.0" />
+        </label>
+        <label class="field mt-10">
+          <span>本地可执行文件绝对路径 (binary_path)</span>
+          <input type="text" class="input mono" id="kr-path" placeholder="选择浏览器可执行文件" />
+        </label>
+        <div class="native-pickers">
+          <button type="button" class="btn btn-secondary btn-xs hidden" data-picker="pick_file" data-input="kr-path"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-group"/></svg> 浏览选择内核…</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-kernel-register">取消</button>
+        <button class="btn btn-primary" id="btn-do-register-kernel">确认注册</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-col-density">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="density-title">
+      <div class="modal-header">
+        <h3 id="density-title">列设置与行距</h3>
+        <button class="btn-close" data-close="modal-col-density" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body stack-list">
+        <b>表格行距</b>
+        <label class="toggle"><input type="radio" name="ui-density" value="comfortable" checked />标准 (58px)</label>
+        <label class="toggle"><input type="radio" name="ui-density" value="compact" />紧凑 (44px)</label>
+        <b class="mt-8">显示列</b>
+        <div class="switch-grid-2">
+          <label class="toggle"><input type="checkbox" data-column="group" checked />分组</label>
+          <label class="toggle"><input type="checkbox" data-column="proxy" checked />代理 / 出口</label>
+          <label class="toggle"><input type="checkbox" data-column="account" checked />账号 / 平台</label>
+          <label class="toggle"><input type="checkbox" data-column="tags" checked />标签</label>
+          <label class="toggle"><input type="checkbox" data-column="remark" checked />备注</label>
+          <label class="toggle"><input type="checkbox" data-column="fingerprint" checked />配置 / 指纹摘要</label>
+        </div>
+        <p class="muted mt-8">自动保存在本机，不影响浏览器内存策略。</p>
+      </div>
+      <div class="modal-footer"><button class="btn btn-primary" data-close="modal-col-density">完成</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-batch-url">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="batch-url-title">
+      <div class="modal-header">
+        <h3 id="batch-url-title">批量打开网址</h3>
+        <button class="btn-close" data-close="modal-batch-url" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body stack-list">
+        <p class="muted">已选 <b id="batch-url-count">0</b> 个环境，只在运行中的窗口打开，已停止的窗口将跳过。</p>
+        <label class="field"><span>目标网址</span><input type="url" required class="input" id="batch-open-url-input" placeholder="请输入完整网址" /></label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-batch-url">取消</button>
+        <button class="btn btn-primary" id="btn-submit-batch-url">确认打开</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-batch-tags">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="batch-tags-title">
+      <div class="modal-header">
+        <h3 id="batch-tags-title">批量标签</h3>
+        <button class="btn-close" data-close="modal-batch-tags" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="modal-body stack-list">
+        <p class="muted" role="status">将更新 <b id="batch-tags-count">0</b> 个环境，多个标签用逗号分隔。</p>
+        <label class="field"><span>添加标签</span><input class="input" id="batch-tags-add" placeholder="例如：已复核, 主力" /></label>
+        <label class="field"><span>移除标签</span><input class="input" id="batch-tags-remove" placeholder="例如：待复核" /></label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="modal-batch-tags">取消</button>
+        <button class="btn btn-primary" id="btn-submit-batch-tags">应用标签</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-screen-wall">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="screen-wall-title" aria-describedby="screen-wall-hint">
+      <div class="modal-header">
+        <div>
+          <h3 id="screen-wall-title"><svg class="icon" width="20" height="20" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-wall"/></svg>AI 屏幕墙 · 实时预览</h3>
+          <p class="muted" id="screen-wall-hint">点击画面查看大图，预览不会弹出浏览器。显示或隐藏窗口不会暂停自动化任务。</p>
+        </div>
+        <button class="btn-close" data-close="modal-screen-wall" aria-label="关闭屏幕墙"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="wall-toolbar">
+        <select class="select" id="wall-filter" aria-label="筛选运行窗口">
+          <option value="all">全部运行中</option>
+          <option value="silent">仅静默运行</option>
+          <option value="visible">仅桌面可见</option>
+        </select>
+        <select class="select" id="wall-sort" aria-label="窗口排序">
+          <option value="priority" selected>异常窗口优先</option>
+          <option value="seq">按序号升序</option>
+        </select>
+        <label class="toggle"><input type="checkbox" id="wall-auto" checked />自动刷新 (2.5s)</label>
+        <button class="btn btn-secondary btn-sm" id="wall-refresh"><svg class="icon" width="14" height="14" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-refresh"/></svg>立即刷新</button>
+        <div class="wall-global" role="group" aria-label="所有运行窗口，不受筛选影响">
+          <button class="btn btn-secondary btn-sm" id="wall-hide-all" title="隐藏所有运行窗口，不受筛选影响">全部转为静默</button>
+          <button class="btn btn-secondary btn-sm" id="wall-show-all" title="显示所有运行窗口，不受筛选影响">全部显示到桌面</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <section id="wall-zoom-panel" class="hidden" aria-labelledby="wall-zoom-title">
+          <div class="wall-zoom-bar">
+            <strong id="wall-zoom-title"></strong>
+            <button class="btn btn-primary btn-sm" id="wall-zoom-show" data-act="show-win">显示到台前</button>
+            <button class="btn btn-secondary btn-sm" id="wall-zoom-hide" data-act="hide-win">转入静默</button>
+            <button class="btn btn-secondary btn-sm" id="wall-zoom-refresh">刷新画面</button>
+            <button class="btn btn-secondary btn-sm" id="wall-zoom-close" title="关闭大图 (Esc)">关闭大图</button>
+          </div>
+          <div id="wall-zoom-box">
+            <img id="wall-zoom-img" alt="放大的窗口预览" />
+            <span class="wall-stale-pill" id="wall-zoom-stale" hidden>画面保持（重连中）</span>
+          </div>
+        </section>
+        <div id="wall-grid"></div>
+        <div id="wall-empty" class="empty-state">正在读取运行窗口…</div>
+      </div>
+      <div class="modal-footer">
+        <span class="muted" id="wall-status" role="status"></span>
+        <button class="btn btn-secondary btn-xs" id="wall-prev" disabled>上一页</button>
+        <span id="wall-page">1 / 1</span>
+        <button class="btn btn-secondary btn-xs" id="wall-next" disabled>下一页</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-task-drawer">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="task-drawer-title">
+      <div class="modal-header">
+        <h3 id="task-drawer-title">任务队列</h3>
+        <div class="row-inline">
+          <button class="btn btn-secondary btn-sm" id="btn-task-drawer-refresh"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-refresh"/></svg> 刷新</button>
+          <button class="btn-close" data-close="modal-task-drawer" aria-label="关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="muted mb-10" id="task-drawer-status" role="status">工作流与批量回放 · 最近 50 条</p>
+        <div class="stack-list" id="task-drawer-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-cmd-palette">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-label="快捷指令">
+      <div class="modal-header">
+        <input class="input" id="cmd-search" role="combobox" aria-label="搜索指令" aria-controls="cmd-list" aria-expanded="true" aria-autocomplete="list" placeholder="搜索指令、页面或操作…" autocomplete="off" />
+        <button class="btn btn-ghost btn-sm" data-close="modal-cmd-palette">Esc</button>
+      </div>
+      <div class="modal-body" id="cmd-list" role="listbox" aria-label="可用指令"></div>
+      <div class="modal-footer muted">方向键选择　Enter 执行　Esc 关闭</div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <div class="modal-backdrop hidden" id="modal-self-check">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="self-check-title">
+      <div class="modal-header">
+        <h3 id="self-check-title">控制台自检</h3>
+        <button class="btn-close" data-close="modal-self-check" aria-label="关闭自检"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <iframe id="self-check-frame" title="离线兼容性自检" sandbox="allow-scripts" allow="clipboard-write"></iframe>
+    </div>
+  </div>
+  <script src="/static/app.js?v=2.0.19"></script>
+</body>
+</html>
