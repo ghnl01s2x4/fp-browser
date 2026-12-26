@@ -1,0 +1,48 @@
+# Compiled browser binary & downloaded archives (install via `python -m fpbrowser install`)
+engine/
+
+# Runtime user data, profiles, cookies, screenshots, GeoIP DB
+data/
+exports/
+out/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite*
+*.migrated.bak
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.spec
+.venv/
+venv/
+.pytest_cache/
+
+# Local secrets & environment overrides
+.env*
+*.key
+*.pem
+*.p12
+*.pfx
+*.pid
+*.log
+*.log.*
+*.png
+!fpbrowser/assets/*.png
+*.zip
+*.tar.gz
+*.tar.xz
+*.tar.zst
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+*.lnk
+.vscode/
+.idea/
