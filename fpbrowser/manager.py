@@ -856,6 +856,10 @@ class BrowserManager:
                     next_trim = time.monotonic() + 4.0
                     try:
                         await self._manage_memory(automatic=True, emergency_guard=True)
+                        if self.settings.get("auto_hibernate_enabled", False):
+                            from .hibernation import get_hibernation_coordinator
+
+                            await get_hibernation_coordinator(self).reclaim_idle_windows()
                     except Exception:
                         logger.exception("Background memory management failed")
         finally:
@@ -1206,6 +1210,23 @@ class BrowserManager:
                     if self._governor_task is None or self._governor_task.done():
                         self._governor_task = asyncio.create_task(self._memory_governor())
                     self.store.mark_opened(profile_id)
+                    # Automatically restore snapshotted tabs if profile was previously hibernated
+                    try:
+                        from .hibernation import get_hibernation_coordinator, snapshot_open_tabs
+
+                        hib_coord = get_hibernation_coordinator(self)
+                        hib_rec = await asyncio.to_thread(hib_coord.store.get_hibernation, profile_id)
+                        if hib_rec is not None:
+                            saved_tabs = list(hib_rec.get("tabs") or [])
+                            if saved_tabs:
+                                open_now = set(await snapshot_open_tabs(rb.cdp_url))
+                                for t_url in saved_tabs:
+                                    if t_url not in open_now:
+                                        with suppress(Exception):
+                                            await self.open_tab_stealth(profile_id, t_url, silent=rb.silent)
+                            await asyncio.to_thread(hib_coord.store.clear_hibernation, profile_id)
+                    except Exception:
+                        logger.debug("Hibernation wake check skipped for %s", profile_id, exc_info=True)
                     self._record_audit(
                         "profile.start",
                         target_type="profile",

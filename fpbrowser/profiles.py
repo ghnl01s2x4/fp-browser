@@ -34,7 +34,7 @@ from .storage_sqlite import SQLiteStorage, resolve_db_path
 from .vault import decrypt_secret, encrypt_secret
 
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-VALID_PLATFORMS = ("windows", "macos", "linux")
+VALID_PLATFORMS = ("windows", "macos", "linux", "android")
 VALID_HEALTH_STATUSES = ("healthy", "needs_login", "needs_review", "cooldown", "restricted")
 DEFAULT_GROUP_ID = "default"
 _UNSET_LOCALE: Any = object()

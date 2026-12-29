@@ -1169,6 +1169,11 @@ tr:hover .quick-remark, .quick-remark:is(:focus-visible, :hover), .quick-remark:
   #view-profiles .toolbar-right .btn { padding-inline: 7px; }
   .studio-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.preflight-checks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
 @media (max-width: 1040px) {
   .grid-2, .profile-editor-grid, .form-grid, .switch-grid-2, .debug-controls { grid-template-columns: minmax(0, 1fr); }
   .mini-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

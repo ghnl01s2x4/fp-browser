@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 from . import ai_agent as ai
 from .profile_tags import validate_profile_ids
 from .profiles import SAFE_ID_RE
+from .site_adapters import GENERIC_FALLBACK_JS, extract_via_passive_adapters
 from .storage_sqlite import SQLiteStorage
 
 _PERSONAS = (
@@ -401,7 +402,20 @@ class CommerceMatrixCollector:
         saved = await asyncio.to_thread(self.store.patch_item, uid, changes)
         return {"item": saved, "offline": not config.configured}
 
-    async def _read(self, pid: str, target: str, expression: str, silent: bool, auto_stop: bool) -> dict:
+    async def _read(
+        self,
+        pid: str,
+        target: str,
+        expression: str,
+        silent: bool,
+        auto_stop: bool,
+        *,
+        kind: str = "product",
+        max_items_per_page: int = 25,
+        keywords: list[str] | None = None,
+        prefer_passive_network: bool = True,
+        enable_fallback: bool = False,
+    ) -> dict:
         manager = self.manager
         owned = None
         blocked = False
@@ -410,6 +424,39 @@ class CommerceMatrixCollector:
                 info = await manager.start(pid, actor="ai", silent=silent, rotate_fingerprint=False)
                 if not info.get("already_running"):
                     owned = manager.get_running(pid)
+
+            # Layer 0 + Layer 1: Zero-`Runtime.enable` passive CDP network JSON interception
+            rb = manager.get_running(pid)
+            cdp_url = getattr(rb, "cdp_url", "") if rb is not None else ""
+            if prefer_passive_network and isinstance(cdp_url, str) and cdp_url.startswith("http://127.0.0.1:"):
+                passive = await extract_via_passive_adapters(
+                    cdp_url,
+                    target,
+                    kind=kind,
+                    limit=max_items_per_page,
+                    keywords=keywords or [],
+                )
+                if passive.get("matched"):
+                    nav_st = passive.get("nav_status")
+                    final_u = str(passive.get("final_url") or target)
+                    if nav_st in (401, 403, 429):
+                        blocked = True
+                        await asyncio.to_thread(
+                            manager.store.batch_set_health,
+                            [pid],
+                            "restricted",
+                            "Commerce collection stopped: challenge or site restriction",
+                        )
+                        return {"blocked_reason": "challenge_detected"}
+                    if passive.get("rows") and ai._origin(final_u) == ai._origin(target):
+                        return {
+                            "url": final_u,
+                            "title": "",
+                            "rows": passive["rows"],
+                            "extraction_layer": f"passive_network:{passive.get('adapter_id')}",
+                        }
+
+            # Layer 2: Scoped DOM Card / Comment Extraction
             page = await manager.goto(pid, target)
             blocked = _challenge(page) or page.get("status") in (401, 403, 429)
             if not blocked:
@@ -427,6 +474,16 @@ class CommerceMatrixCollector:
                 return {"blocked_reason": "login_required"}
             if ai._origin(page["url"]) != ai._origin(target):
                 return {"blocked_reason": "origin_changed"}
+
+            # Layer 3: Generic Structured Fallback Snapshot when DOM selectors yield 0 rows
+            if enable_fallback and not page.get("rows"):
+                fb_args = json.dumps([max_items_per_page, [k.lower() for k in (keywords or [])]])
+                fb_page = await manager.evaluate(pid, f"{GENERIC_FALLBACK_JS}(...{fb_args})")
+                if isinstance(fb_page, dict) and not _challenge(fb_page) and not fb_page.get("login_required"):
+                    if fb_page.get("rows"):
+                        fb_page["extraction_layer"] = "generic_fallback"
+                        return fb_page
+            page["extraction_layer"] = "dom_selector"
             return page
         finally:
             if owned is not None and (auto_stop or blocked) and manager.get_running(pid) is owned:
@@ -436,6 +493,7 @@ class CommerceMatrixCollector:
         self, *, target_url: str, mode: str, profile_ids: list[str], intent_keywords: list[str] | None = None,
         max_items_per_page: int = 25, daily_limit: int = 40, ai_qualify: bool = False,
         persona_id: str = "", silent: bool = True, auto_stop: bool = False,
+        prefer_passive_network: bool = True, enable_fallback: bool = False,
     ) -> dict:
         target = ai._http_url(_text(target_url, "target_url", 4096, required=True))
         if not isinstance(mode, str) or mode not in _MODES:
@@ -446,8 +504,8 @@ class CommerceMatrixCollector:
             raise ValueError("Select up to 30 profiles")
         _integer(max_items_per_page, "max_items_per_page", 1, 100)
         _integer(daily_limit, "daily_limit", 1, 500)
-        if not all(isinstance(flag, bool) for flag in (ai_qualify, silent, auto_stop)):
-            raise ValueError("ai_qualify, silent and auto_stop must be booleans")
+        if not all(isinstance(flag, bool) for flag in (ai_qualify, silent, auto_stop, prefer_passive_network, enable_fallback)):
+            raise ValueError("ai_qualify, silent, auto_stop, prefer_passive_network and enable_fallback must be booleans")
         if intent_keywords is None:
             intent_keywords = []
         if not isinstance(intent_keywords, list) or len(intent_keywords) > 100:
@@ -480,7 +538,18 @@ class CommerceMatrixCollector:
                     result["status"] = "throttled"
                     continue
                 try:
-                    page = await self._read(pid, target, expression, silent, auto_stop)
+                    page = await self._read(
+                        pid,
+                        target,
+                        expression,
+                        silent,
+                        auto_stop,
+                        kind=kind,
+                        max_items_per_page=max_items_per_page,
+                        keywords=keywords,
+                        prefer_passive_network=prefer_passive_network,
+                        enable_fallback=enable_fallback,
+                    )
                 except Exception:
                     # Never echo a browser error containing private URLs or session data.
                     result["error"] = "Browser operation failed"
@@ -497,7 +566,12 @@ class CommerceMatrixCollector:
                 items, added = await asyncio.to_thread(self.store.upsert_items, [r for r in records if r])
                 inserted += added
                 collected.update((item["id"], item) for item in items)
-                result.update(status="succeeded", count=len(items), inserted_count=added)
+                result.update(
+                    status="succeeded",
+                    count=len(items),
+                    inserted_count=added,
+                    extraction_layer=page.get("extraction_layer", "dom_selector"),
+                )
             finally:
                 self._busy.discard(pid)
 

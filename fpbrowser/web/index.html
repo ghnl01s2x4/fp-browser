@@ -179,6 +179,7 @@
           <button class="btn btn-secondary btn-sm" id="btn-open-studio" aria-label="操作录制" title="操作录制"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-record"/></svg><span>操作录制</span></button>
           <button class="btn btn-secondary btn-sm" id="btn-arrange-grid" aria-label="窗口排列" title="将所有已打开的指纹窗口自动宫格平铺到桌面"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-grid"/></svg><span>窗口排列</span></button>
           <button class="btn btn-secondary btn-sm" id="btn-trim-memory" aria-label="释放内存" title="回收后台窗口工作集，跳过活跃窗口"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-memory"/></svg><span>释放内存</span></button>
+          <button class="btn btn-secondary btn-sm" id="btn-hibernate-reclaim" aria-label="休眠闲置" title="快照打开的网页标签并休眠闲置窗口以释放运行内存"><span>休眠闲置</span></button>
           <button class="btn btn-secondary btn-sm" id="btn-task-drawer" aria-label="任务队列" title="任务队列"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-queue"/></svg><span>任务队列</span></button>
           <button class="btn btn-secondary btn-sm" id="btn-cmd-palette" aria-keyshortcuts="Control+k Meta+k" aria-label="快捷指令" title="快捷指令 (Ctrl+K)"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-find"/></svg><kbd>Ctrl K</kbd></button>
           <button class="btn btn-danger-outline btn-sm" id="btn-stop-all" aria-label="全部关闭" title="全部关闭"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-stop"/></svg><span>全部关闭</span></button>
@@ -964,6 +965,7 @@
             <button id="xhs-tab-studio" class="sub-tab" role="tab" data-xstage="studio" aria-controls="xhs-stage-studio" aria-selected="false" tabindex="-1">3. 原创笔记与 3:4 图文卡</button>
             <button id="xhs-tab-funnel" class="sub-tab" role="tab" data-xstage="funnel" aria-controls="xhs-stage-funnel" aria-selected="false" tabindex="-1">4. 创作中心五步漏斗诊断</button>
             <button id="xhs-tab-inbound" class="sub-tab" role="tab" data-xstage="inbound" aria-controls="xhs-stage-inbound" aria-selected="false" tabindex="-1">5. 评论智能值守与防封</button>
+            <button id="xhs-tab-warmup" class="sub-tab" role="tab" data-xstage="warmup" aria-controls="xhs-stage-warmup" aria-selected="false" tabindex="-1">6. 新号养号与防关联体检</button>
           </div>
 
           <!-- STAGE 1: Product, Note & Comment Radar + CRM -->
@@ -1002,6 +1004,8 @@
                 <button class="btn btn-primary" id="btn-comm-collect" disabled>采集当前页面</button>
               </div>
               <div class="toolbar-right mt-12">
+                <label class="toggle"><input type="checkbox" id="comm-passive-net" checked /> 优先无痕被动网络 JSON 嗅探</label>
+                <label class="toggle"><input type="checkbox" id="comm-enable-fallback" checked /> 通用结构化兜底提取</label>
                 <label class="toggle"><input type="checkbox" id="comm-ai-qualify" /> 将内容发给已配置的 AI 评估意向并生成草稿</label>
                 <span class="muted">仅限获准处理的内容。遇到验证自动停手，所有话术仅存草稿不自动外发。</span>
               </div>
@@ -1193,6 +1197,62 @@
                 <tbody id="xhs-ib-tbody"></tbody>
               </table>
               <div class="empty-state" id="xhs-ib-empty">今日暂无评论值守记录</div>
+            </div>
+          </div>
+
+          <!-- STAGE 6: Anti-Association Preflight Gate & 7/14-Day Escalating Warmup -->
+          <div id="xhs-stage-warmup" class="xhs-stage-pane hidden" role="tabpanel" aria-labelledby="xhs-tab-warmup">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>店铺与社媒高权账号 6 项防关联体检铁闸</h3>
+                <span class="pill">直连阻断 · 同出口配额 · 固定出口漂移锁 · WebRTC 防漏</span>
+              </div>
+              <div class="comm-fields">
+                <label class="field"><span>体检目标环境</span>
+                  <select class="select" id="xhs-pf-profile"><option value="">请选择要体检的环境…</option></select>
+                </label>
+                <label class="field"><span>同出口账号上限</span>
+                  <input class="input" type="number" id="xhs-pf-max-ip" min="1" max="20" value="3" />
+                </label>
+                <button class="btn btn-primary" id="btn-xhs-preflight-run">执行防关联体检</button>
+                <button class="btn btn-secondary" id="btn-xhs-preflight-lock">锁定当前出口 IP</button>
+              </div>
+              <div id="xhs-preflight-result" class="panel-soft signup-summary mt-12" role="status">选择环境后点击「执行防关联体检」，系统将逐项核对代理隔离、同出口密度、住宅纯净度、出口漂移锁、时区与硬件指纹种子。</div>
+              <div id="xhs-preflight-checks" class="preflight-checks-grid mt-10"></div>
+            </div>
+
+            <div class="panel mt-12">
+              <div class="panel-header">
+                <h3>7/14 天新号阶梯养号状态机（波次租约 · 跑完自动休眠换出）</h3>
+                <button class="btn btn-secondary btn-sm" id="btn-xhs-wp-refresh">刷新养号计划</button>
+              </div>
+              <div class="comm-fields">
+                <label class="field"><span>养号绑定环境</span>
+                  <select class="select" id="xhs-wp-profile"><option value="">请选择环境…</option></select>
+                </label>
+                <label class="field"><span>阶梯养号剧本</span>
+                  <select class="select" id="xhs-wp-playbook">
+                    <option value="xhs_7d">小红书 7 天破冷启动养号剧本</option>
+                    <option value="xhs_14d">小红书 14 天高权种草主号剧本</option>
+                    <option value="tiktok_7d">TikTok 7 天 For-You 垂类标签预热</option>
+                    <option value="ecom_buyer_7d">跨境电商买家/选品号 7 天浏览轨迹预热</option>
+                  </select>
+                </label>
+                <label class="field comm-wide"><span>垂类养号搜索词（逗号分隔，自动轮换完读）</span>
+                  <input class="input" id="xhs-wp-keywords" placeholder="例如：桌面布置, 效率工具, 数码测评" />
+                </label>
+                <button class="btn btn-primary" id="btn-xhs-wp-create">创建养号计划</button>
+              </div>
+              <div class="table-wrap comm-table mt-12">
+                <table class="data-table" aria-label="阶梯养号计划台账">
+                  <thead><tr>
+                    <th>环境 / 养号剧本</th><th>阶段进度与冷启动保护</th><th>账号信任分</th>
+                    <th>垂类标签词 / 最近执行摘要</th><th>时间片操作</th>
+                  </tr></thead>
+                  <tbody id="xhs-wp-tbody"></tbody>
+                </table>
+                <div class="empty-state" id="xhs-wp-empty">暂无养号计划，新注册账号建议先跑完 3 天冷启动垂类完读后再投递首篇草稿。</div>
+              </div>
             </div>
           </div>
         </div>
@@ -1394,6 +1454,18 @@
                 <span>DWM 桌面合成内存阈值 (MB)<small>高分屏常驻较高时可调至 1800–2500 MB 避免误拦截</small></span>
                 <input type="number" class="input" id="set-dwm-guard-mb" min="900" max="16384" step="50" value="900" required />
               </label>
+              <label class="toggle">
+                <input type="checkbox" id="set-auto-hibernate" />
+                <span>自动休眠超额与超时闲置窗口<small>快照保存打开的网页标签并退出后台进程，唤醒时自动恢复全部标签（常驻锁定与活跃窗口自动豁免）</small></span>
+              </label>
+              <label class="row-between">
+                <span>常驻活跃窗口上限<small>超出上限的最久未访问窗口优先进入标签休眠</small></span>
+                <input type="number" class="input" id="set-max-resident-windows" min="1" max="200" step="1" value="12" required />
+              </label>
+              <label class="row-between">
+                <span>闲置自动休眠时长 (分钟)<small>后台无焦点且无自动化任务超过该时长后可休眠换出</small></span>
+                <input type="number" class="input" id="set-idle-hibernate-min" min="1" max="1440" step="1" value="30" required />
+              </label>
             </fieldset>
           </div>
 
@@ -1402,6 +1474,7 @@
             <div class="panel-header">
               <h3>内核管理</h3>
               <div class="toolbar-right">
+                <button class="btn btn-secondary btn-xs" id="btn-add-moltskin-preset">导入 Moltskin 159 预设</button>
                 <button class="btn btn-secondary btn-xs" id="btn-install-mihomo-settings">下载 Mihomo</button>
                 <button class="btn btn-primary btn-xs" id="btn-register-kernel"><svg class="icon" width="16" height="16" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="#i-plus"/></svg> 注册本地内核</button>
               </div>
@@ -1638,6 +1711,7 @@
                   <option value="windows">Windows</option>
                   <option value="macos">macOS</option>
                   <option value="linux">Linux</option>
+                  <option value="android">Android 移动端 (Chrome 159)</option>
                 </select>
               </label>
               <div class="field">

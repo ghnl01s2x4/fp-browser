@@ -185,8 +185,91 @@ CREATE TABLE IF NOT EXISTS xhs_reply_logs (
     reason TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_xhs_reply_day ON xhs_reply_logs(day_key, profile_id)
+CREATE INDEX IF NOT EXISTS idx_xhs_reply_day ON xhs_reply_logs(day_key, profile_id);
+
+CREATE TABLE IF NOT EXISTS xhs_warmup_plans (
+    id TEXT PRIMARY KEY,
+    profile_id TEXT NOT NULL,
+    playbook_id TEXT NOT NULL DEFAULT 'xhs_7d',
+    niche_keywords_json TEXT NOT NULL DEFAULT '[]',
+    current_day INTEGER NOT NULL DEFAULT 1,
+    total_days INTEGER NOT NULL DEFAULT 7,
+    cold_start_days INTEGER NOT NULL DEFAULT 3,
+    trust_score INTEGER NOT NULL DEFAULT 25,
+    slices_completed INTEGER NOT NULL DEFAULT 0,
+    last_slice_day TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'active',
+    last_summary TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_xhs_warmup_profile ON xhs_warmup_plans(profile_id, updated_at DESC)
 """
+
+WARMUP_PLAYBOOKS: dict[str, dict[str, Any]] = {
+    "xhs_7d": {
+        "id": "xhs_7d",
+        "name": "小红书 7 天破冷启动养号剧本",
+        "platform": "小红书",
+        "total_days": 7,
+        "cold_start_days": 3,
+        "initial_trust": 25,
+        "daily_trust_gain": 11,
+        "search_url": "https://www.xiaohongshu.com/search_result?keyword={kw}",
+        "fallback_url": "https://www.xiaohongshu.com/explore",
+        "stages": [
+            {"days": "第 1-3 天 (冷启动静默期)", "guide": "仅搜索垂类关键词并完读停留，严禁发帖、严禁高频点赞与任何导流签名"},
+            {"days": "第 4-5 天 (兴趣标签定型期)", "guide": "保持同赛道深度完读，单次时间片仅允许低频真实收藏/点赞，建立垂直人群标签"},
+            {"days": "第 6-7 天 (首篇草稿解锁期)", "guide": "冷启动保护解除，可进入创作服务平台投递首篇 3:4 原创清单信息卡草稿"},
+        ],
+    },
+    "xhs_14d": {
+        "id": "xhs_14d",
+        "name": "小红书 14 天高权种草主号剧本",
+        "platform": "小红书",
+        "total_days": 14,
+        "cold_start_days": 4,
+        "initial_trust": 20,
+        "daily_trust_gain": 6,
+        "search_url": "https://www.xiaohongshu.com/search_result?keyword={kw}",
+        "fallback_url": "https://www.xiaohongshu.com/explore",
+        "stages": [
+            {"days": "第 1-4 天 (冷启动培育期)", "guide": "固定独立住宅 IP 每日短时完读垂类热帖，零发布零外链"},
+            {"days": "第 5-9 天 (垂类权重积累期)", "guide": "围绕 3-5 个核心痛点词深度浏览评论区，打牢账号领域权重"},
+            {"days": "第 10-14 天 (稳定系列化输出期)", "guide": "信任分达标，按固定栏目节奏投递原创图文草稿并复盘五步漏斗"},
+        ],
+    },
+    "tiktok_7d": {
+        "id": "tiktok_7d",
+        "name": "TikTok 7 天 For-You 垂类标签预热",
+        "platform": "TikTok",
+        "total_days": 7,
+        "cold_start_days": 3,
+        "initial_trust": 25,
+        "daily_trust_gain": 11,
+        "search_url": "https://www.tiktok.com/search?q={kw}",
+        "fallback_url": "https://www.tiktok.com/explore",
+        "stages": [
+            {"days": "第 1-3 天 (时区与完播定标)", "guide": "匹配目标区住宅出口与语言，搜索对标词自然滑动浏览"},
+            {"days": "第 4-7 天 (垂类互动激活)", "guide": "保持稳定在线时间片，结束后自动休眠释放本机内存"},
+        ],
+    },
+    "ecom_buyer_7d": {
+        "id": "ecom_buyer_7d",
+        "name": "跨境电商买家/选品号 7 天浏览轨迹预热",
+        "platform": "跨境电商",
+        "total_days": 7,
+        "cold_start_days": 2,
+        "initial_trust": 30,
+        "daily_trust_gain": 10,
+        "search_url": "https://www.amazon.com/s?k={kw}",
+        "fallback_url": "https://www.amazon.com/",
+        "stages": [
+            {"days": "第 1-2 天 (Cookie 预热期)", "guide": "通过固定出口访问目标站点类目页与搜索结果，沉淀自然会话 Cookie"},
+            {"days": "第 3-7 天 (商品详情深读期)", "guide": "浏览类目榜单与评价区，构建真实买家浏览历史画像"},
+        ],
+    },
+}
 
 
 def _now() -> str:
@@ -697,6 +780,123 @@ class XhsGrowthStore:
         with self.storage.write_transaction() as db:
             return db.execute("DELETE FROM xhs_drafts WHERE id=?", (draft_id,)).rowcount > 0
 
+    # ---- 7/14-Day Escalating Warmup State Machine ----
+    @staticmethod
+    def _hydrate_warmup(row: Any) -> dict[str, Any]:
+        if row is None:
+            raise KeyError("Warmup plan not found")
+        d = dict(row)
+        d["niche_keywords"] = json.loads(d.pop("niche_keywords_json", "[]"))
+        pb = WARMUP_PLAYBOOKS.get(d["playbook_id"]) or WARMUP_PLAYBOOKS["xhs_7d"]
+        d["playbook_name"] = pb["name"]
+        d["platform"] = pb["platform"]
+        in_cold = d["status"] != "completed" and int(d["current_day"]) <= int(d["cold_start_days"])
+        d["in_cold_start"] = in_cold
+        stages = pb.get("stages") or []
+        if in_cold and stages:
+            d["stage_guide"] = f"{stages[0]['days']}：{stages[0]['guide']}"
+        elif len(stages) >= 2 and int(d["current_day"]) < int(d["total_days"]):
+            d["stage_guide"] = f"{stages[min(1, len(stages) - 1)]['days']}：{stages[min(1, len(stages) - 1)]['guide']}"
+        elif stages:
+            d["stage_guide"] = f"{stages[-1]['days']}：{stages[-1]['guide']}"
+        else:
+            d["stage_guide"] = ""
+        return d
+
+    def list_warmup_playbooks(self) -> list[dict[str, Any]]:
+        return [dict(pb) for pb in WARMUP_PLAYBOOKS.values()]
+
+    def get_warmup_plan(self, plan_id: str) -> dict[str, Any]:
+        if not isinstance(plan_id, str) or not SAFE_ID_RE.fullmatch(plan_id):
+            raise ValueError("Invalid warmup plan id")
+        with self.storage.read_connection() as db:
+            return self._hydrate_warmup(db.execute("SELECT * FROM xhs_warmup_plans WHERE id=?", (plan_id,)).fetchone())
+
+    def list_warmup_plans(self, *, profile_id: str = "") -> list[dict[str, Any]]:
+        with self.storage.read_connection() as db:
+            if profile_id.strip():
+                rows = db.execute(
+                    "SELECT * FROM xhs_warmup_plans WHERE profile_id=? ORDER BY updated_at DESC",
+                    (profile_id.strip(),),
+                ).fetchall()
+            else:
+                rows = db.execute("SELECT * FROM xhs_warmup_plans ORDER BY updated_at DESC").fetchall()
+            return [self._hydrate_warmup(r) for r in rows]
+
+    def get_active_warmup_for_profile(self, profile_id: str) -> dict[str, Any] | None:
+        if not profile_id:
+            return None
+        with self.storage.read_connection() as db:
+            row = db.execute(
+                "SELECT * FROM xhs_warmup_plans WHERE profile_id=? AND status IN ('active','needs_review') ORDER BY updated_at DESC LIMIT 1",
+                (profile_id,),
+            ).fetchone()
+            return self._hydrate_warmup(row) if row is not None else None
+
+    def save_warmup_plan(self, data: dict[str, Any]) -> dict[str, Any]:
+        wid = str(data.get("id") or f"wp-{uuid.uuid4().hex[:10]}").strip()
+        if not SAFE_ID_RE.fullmatch(wid):
+            raise ValueError("Invalid warmup plan id")
+        pid = str(data.get("profile_id") or "").strip()
+        if not pid or not SAFE_ID_RE.fullmatch(pid):
+            raise ValueError("Valid profile_id is required")
+        pbid = str(data.get("playbook_id") or "xhs_7d").strip()
+        if pbid not in WARMUP_PLAYBOOKS:
+            raise ValueError(f"Unsupported playbook_id: {pbid}")
+        pb = WARMUP_PLAYBOOKS[pbid]
+
+        raw_kws = data.get("niche_keywords")
+        if isinstance(raw_kws, str):
+            kws = [k.strip()[:40] for k in raw_kws.replace("，", ",").split(",") if k.strip()][:10]
+        elif isinstance(raw_kws, list):
+            kws = [str(k).strip()[:40] for k in raw_kws if str(k).strip()][:10]
+        else:
+            kws = []
+
+        total_days = max(1, min(30, int(data.get("total_days") or pb["total_days"])))
+        cold_days = max(0, min(total_days, int(data.get("cold_start_days", pb["cold_start_days"]))))
+        cur_day = max(1, min(total_days, int(data.get("current_day") or 1)))
+        trust = max(0, min(100, int(data.get("trust_score", pb["initial_trust"]))))
+        slices = max(0, int(data.get("slices_completed") or 0))
+        last_day = str(data.get("last_slice_day") or "").strip()[:20]
+        status = str(data.get("status") or "active").strip()
+        if status not in ("active", "paused", "completed", "needs_review"):
+            raise ValueError("Invalid warmup status")
+        summary = str(data.get("last_summary") or "计划已创建，等待执行今日养号时间片").strip()[:500]
+        stamp = _now()
+        with self.storage.write_transaction() as db:
+            db.execute(
+                """INSERT INTO xhs_warmup_plans
+                   (id, profile_id, playbook_id, niche_keywords_json, current_day, total_days,
+                    cold_start_days, trust_score, slices_completed, last_slice_day, status,
+                    last_summary, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(id) DO UPDATE SET
+                    profile_id=excluded.profile_id,
+                    playbook_id=excluded.playbook_id,
+                    niche_keywords_json=excluded.niche_keywords_json,
+                    current_day=excluded.current_day,
+                    total_days=excluded.total_days,
+                    cold_start_days=excluded.cold_start_days,
+                    trust_score=excluded.trust_score,
+                    slices_completed=excluded.slices_completed,
+                    last_slice_day=excluded.last_slice_day,
+                    status=excluded.status,
+                    last_summary=excluded.last_summary,
+                    updated_at=excluded.updated_at""",
+                (
+                    wid, pid, pbid, json.dumps(kws, ensure_ascii=False), cur_day, total_days,
+                    cold_days, trust, slices, last_day, status, summary, stamp, stamp,
+                ),
+            )
+        return self.get_warmup_plan(wid)
+
+    def delete_warmup_plan(self, plan_id: str) -> bool:
+        if not isinstance(plan_id, str) or not SAFE_ID_RE.fullmatch(plan_id):
+            raise ValueError("Invalid warmup plan id")
+        with self.storage.write_transaction() as db:
+            return db.execute("DELETE FROM xhs_warmup_plans WHERE id=?", (plan_id,)).rowcount > 0
+
     # ---- Smart Inbound Comment Guard ----
     def list_reply_logs(self, *, profile_id: str = "", limit: int = 100) -> list[dict[str, Any]]:
         with self.storage.read_connection() as db:
@@ -1046,6 +1246,7 @@ async def stage_draft_to_xhs_creator(
     draft_id: str,
     profile_id: str,
     silent: bool = False,
+    enforce_warmup_gate: bool = False,
 ) -> dict[str, Any]:
     """Open XHS Creator Center in bound profile, fill compliant draft, and strictly stop at draft."""
     if manager is None or getattr(manager, "store", None) is None:
@@ -1055,6 +1256,16 @@ async def stage_draft_to_xhs_creator(
     prof = await asyncio.to_thread(manager.store.get, profile_id)
     if prof is None:
         raise KeyError("Profile not found")
+
+    warmup_plan = await asyncio.to_thread(store.get_active_warmup_for_profile, profile_id)
+    cold_start_warning = ""
+    if warmup_plan and warmup_plan.get("in_cold_start"):
+        cold_start_warning = (
+            f"该账号正处于养号冷启动期（第 {warmup_plan['current_day']}/{warmup_plan['cold_start_days']} 天），"
+            "建议完成破冷启动前仅做垂类浏览，暂缓正式发布。"
+        )
+        if enforce_warmup_gate:
+            raise ValueError(cold_start_warning)
 
     draft = await asyncio.to_thread(store.get_draft, draft_id)
     comp = check_xhs_compliance(draft["body"], title=draft["title"], tags=draft.get("tags"))
@@ -1114,5 +1325,137 @@ async def stage_draft_to_xhs_creator(
         "title_filled": bool(result.get("title_filled")),
         "body_filled": bool(result.get("body_filled")),
         "draft_button_clicked": bool(result.get("draft_button_clicked")),
+        "cold_start_warning": cold_start_warning,
         "hard_stop_at_draft": True,
+    }
+
+
+_WARMUP_BROWSE_JS = r"""((scrollStep) => {
+  const gate = /captcha|turnstile|verify (?:that )?you are (?:a )?human|access is temporarily restricted|人机验证|安全验证|滑动验证/i;
+  const body = (document.body && document.body.innerText) || '';
+  if (gate.test(document.title) || gate.test(body) ||
+      document.querySelector('[data-sitekey],[class*="captcha" i],[id*="captcha" i],[class*="turnstile" i],iframe[src*="captcha" i]')) {
+    return { gated: 'challenge_detected', title: document.title, cards: 0 };
+  }
+  if (document.querySelector('input[type="password"]')) {
+    return { gated: 'login_required', title: document.title, cards: 0 };
+  }
+  window.scrollBy({ top: scrollStep, behavior: 'smooth' });
+  const cards = document.querySelectorAll('section.note-item, article, [data-e2e*="search" i], [data-asin], a[href]').length;
+  return { gated: '', title: document.title || '', url: location.href, cards };
+})"""
+
+
+async def run_warmup_slice(
+    manager: Any,
+    store: XhsGrowthStore,
+    plan_id: str,
+    *,
+    silent: bool = True,
+    hibernate_after: bool = True,
+    dwell_rounds: int = 2,
+) -> dict[str, Any]:
+    """Execute one bounded time-sliced warmup session under a WindowLease and auto-hibernate after."""
+    from urllib.parse import quote
+
+    from .hibernation import get_hibernation_coordinator
+
+    plan = await asyncio.to_thread(store.get_warmup_plan, plan_id)
+    pid = plan["profile_id"]
+    prof = await asyncio.to_thread(manager.store.get, pid)
+    if prof is None:
+        raise KeyError(f"Profile {pid!r} not found")
+
+    pb = WARMUP_PLAYBOOKS.get(plan["playbook_id"]) or WARMUP_PLAYBOOKS["xhs_7d"]
+    kws = plan.get("niche_keywords") or []
+    chosen_kw = kws[plan["slices_completed"] % len(kws)] if kws else ""
+    target_url = pb["search_url"].format(kw=quote(chosen_kw)) if chosen_kw else pb["fallback_url"]
+
+    coord = get_hibernation_coordinator(manager)
+    rounds = max(1, min(5, int(dwell_rounds)))
+    cards_seen = 0
+    page_title = ""
+
+    async with coord.lease_window(
+        pid,
+        owner=f"warmup:{plan_id}",
+        ttl_sec=240.0,
+        silent=bool(silent),
+        hibernate_on_exit=bool(hibernate_after),
+    ):
+        nav = await manager.goto(pid, target_url)
+        if (nav.get("status") or 200) in (401, 403, 429):
+            updated = await asyncio.to_thread(
+                store.save_warmup_plan,
+                {
+                    **plan,
+                    "status": "needs_review",
+                    "last_summary": f"访问受限 (HTTP {nav.get('status')})，已暂停自动养号等待人工核验",
+                },
+            )
+            return {"ok": True, "slice_status": "challenge_detected", "plan": updated, "hibernated_after": False}
+
+        for idx in range(rounds):
+            step_px = 360 + (idx * 140)
+            probe = await manager.evaluate(pid, f"{_WARMUP_BROWSE_JS}({step_px})")
+            pdict = probe if isinstance(probe, dict) else {}
+            gated = str(pdict.get("gated") or "")
+            if gated:
+                updated = await asyncio.to_thread(
+                    store.save_warmup_plan,
+                    {
+                        **plan,
+                        "status": "needs_review",
+                        "last_summary": (
+                            "检测到平台验证码，已立即停机保护" if gated == "challenge_detected"
+                            else "检测到登录提示，请先在该环境完成人工登录后继续养号"
+                        ),
+                    },
+                )
+                return {"ok": True, "slice_status": gated, "plan": updated, "hibernated_after": False}
+            cards_seen = max(cards_seen, int(pdict.get("cards") or 0))
+            page_title = str(pdict.get("title") or page_title)[:120]
+            if rounds > 1 and idx + 1 < rounds:
+                await asyncio.sleep(0.35)
+
+    today_str = date.today().isoformat()
+    new_slices = int(plan["slices_completed"]) + 1
+    cur_day = int(plan["current_day"])
+    total_days = int(plan["total_days"])
+    # Advance day counter once per calendar day (or on first slice)
+    if plan.get("last_slice_day") and plan["last_slice_day"] != today_str:
+        next_day = min(total_days, cur_day + 1)
+    elif not plan.get("last_slice_day"):
+        next_day = cur_day
+    else:
+        next_day = min(total_days, cur_day + 1)
+
+    gain = int(pb.get("daily_trust_gain", 10))
+    new_trust = min(100, int(plan["trust_score"]) + gain)
+    is_done = new_slices >= total_days and next_day >= total_days
+    new_status = "completed" if is_done else "active"
+    kw_note = f"关键词「{chosen_kw}」" if chosen_kw else "推荐发现流"
+    hib_note = "，已自动休眠释放常驻内存" if hibernate_after else ""
+    summary = f"已完成第 {next_day}/{total_days} 天时间片（{kw_note}，浏览 {cards_seen} 个内容节点{hib_note}）"
+
+    updated = await asyncio.to_thread(
+        store.save_warmup_plan,
+        {
+            **plan,
+            "current_day": next_day,
+            "trust_score": new_trust,
+            "slices_completed": new_slices,
+            "last_slice_day": today_str,
+            "status": new_status,
+            "last_summary": summary,
+        },
+    )
+    return {
+        "slice_status": "completed_slice",
+        "target_url": target_url,
+        "keyword_used": chosen_kw,
+        "cards_seen": cards_seen,
+        "page_title": page_title,
+        "hibernated_after": bool(hibernate_after and manager.get_running(pid) is None),
+        "plan": updated,
     }

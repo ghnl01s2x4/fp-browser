@@ -17,12 +17,14 @@ from .config import get_data_dir
 from .routes_studio import _boolean
 from .routes_sync_rpa import _csv_cell
 from .server import _int_param, _json_body, _record_api_audit
+from .site_adapters import get_custom_adapters_dir, list_site_adapters
 from .xhs_growth import (
     XhsGrowthStore,
     check_xhs_compliance,
     generate_xhs_original_draft,
     parse_cn_count,
     render_draft_cards_to_disk,
+    run_warmup_slice,
     stage_draft_to_xhs_creator,
 )
 
@@ -121,6 +123,7 @@ def register_routes(app: web.Application) -> None:
         allowed = required | {
             "platform", "max_items_per_page", "daily_limit", "intent_keywords",
             "ai_qualify", "persona_id", "silent", "auto_stop",
+            "prefer_passive_network", "enable_fallback",
         }
         if not required <= body.keys() or body.keys() - allowed:
             raise ValueError("Provide target_url, profile_ids, mode and supported collection options")
@@ -279,7 +282,15 @@ def register_routes(app: web.Application) -> None:
         if not pid:
             raise ValueError("profile_id is required")
         silent = bool(body.get("silent", False))
-        res = await stage_draft_to_xhs_creator(service.manager, xstore, draft_id=did, profile_id=pid, silent=silent)
+        enforce_gate = bool(body.get("enforce_warmup_gate", False))
+        res = await stage_draft_to_xhs_creator(
+            service.manager,
+            xstore,
+            draft_id=did,
+            profile_id=pid,
+            silent=silent,
+            enforce_warmup_gate=enforce_gate,
+        )
         _record_api_audit(app, "xhs.stage_draft", detail={"profile_id": pid, "draft_id": did, "status": res["status"]})
         return res
 
@@ -301,7 +312,55 @@ def register_routes(app: web.Application) -> None:
         logs = await asyncio.to_thread(xstore.list_reply_logs, profile_id=pid, limit=limit)
         return {"logs": logs, "total": len(logs)}
 
+    async def site_adapters_list(_request, _service, _xstore):
+        adapters = await asyncio.to_thread(list_site_adapters)
+        return {"adapters": adapters, "custom_adapters_dir": str(get_custom_adapters_dir())}
+
+    async def xhs_warmup_playbooks(_request, _service, xstore):
+        return {"playbooks": await asyncio.to_thread(xstore.list_warmup_playbooks)}
+
+    async def xhs_list_warmup_plans(request, _service, xstore):
+        pid = request.query.get("profile_id", "")
+        plans = await asyncio.to_thread(xstore.list_warmup_plans, profile_id=pid)
+        return {"plans": plans, "total": len(plans)}
+
+    async def xhs_save_warmup_plan(request, service, xstore):
+        body = await _json_body(request)
+        pid = str(body.get("profile_id") or "").strip()
+        if not pid or await asyncio.to_thread(service.manager.store.get, pid) is None:
+            raise ValueError("Valid existing profile_id is required")
+        plan = await asyncio.to_thread(xstore.save_warmup_plan, body)
+        return {"plan": plan}
+
+    async def xhs_delete_warmup_plan(request, _service, xstore):
+        ok = await asyncio.to_thread(xstore.delete_warmup_plan, request.match_info["id"])
+        if not ok:
+            raise KeyError("warmup_plan")
+        return {"deleted": True}
+
+    async def xhs_run_warmup_slice(request, service, xstore):
+        body = await _json_body(request)
+        wid = request.match_info["id"]
+        silent = bool(body.get("silent", True))
+        hibernate_after = bool(body.get("hibernate_after", True))
+        rounds = _int_param(body.get("dwell_rounds", 2), "dwell_rounds", min_value=1, max_value=5)
+        res = await run_warmup_slice(
+            service.manager,
+            xstore,
+            wid,
+            silent=silent,
+            hibernate_after=hibernate_after,
+            dwell_rounds=rounds,
+        )
+        _record_api_audit(
+            app,
+            "xhs.warmup_slice",
+            detail={"plan_id": wid, "slice_status": res["slice_status"], "hibernated_after": res["hibernated_after"]},
+        )
+        return res
+
     app.router.add_get("/commerce/overview", handler(overview))
+    app.router.add_get("/commerce/adapters", handler(site_adapters_list))
     app.router.add_get("/commerce/personas", handler(personas))
     app.router.add_post("/commerce/personas", handler(save_persona))
     app.router.add_delete("/commerce/personas/{id}", handler(delete_persona))
@@ -328,3 +387,8 @@ def register_routes(app: web.Application) -> None:
     app.router.add_post("/commerce/xhs/drafts/{id}/stage-to-creator", handler(xhs_stage_creator))
     app.router.add_post("/commerce/xhs/reply-decide", handler(xhs_reply_decide))
     app.router.add_get("/commerce/xhs/reply-logs", handler(xhs_reply_logs))
+    app.router.add_get("/commerce/xhs/warmup/playbooks", handler(xhs_warmup_playbooks))
+    app.router.add_get("/commerce/xhs/warmup/plans", handler(xhs_list_warmup_plans))
+    app.router.add_post("/commerce/xhs/warmup/plans", handler(xhs_save_warmup_plan))
+    app.router.add_delete("/commerce/xhs/warmup/plans/{id}", handler(xhs_delete_warmup_plan))
+    app.router.add_post("/commerce/xhs/warmup/plans/{id}/run-slice", handler(xhs_run_warmup_slice))

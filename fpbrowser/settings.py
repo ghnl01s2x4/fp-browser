@@ -31,6 +31,9 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "default_auto_rotate_fingerprint": False,
     "download_proxy": "",
     "default_kernel_id": "chrome-159",
+    "max_resident_windows": 12,
+    "idle_hibernate_minutes": 30,
+    "auto_hibernate_enabled": False,
 }
 
 
@@ -109,9 +112,21 @@ def _validate_setting(key: str, value: Any) -> Any:
             raise ValueError(f"Setting {key!r} out of range ({low}..{high})")
         return minimum
 
+    if key in ("max_resident_windows", "idle_hibernate_minutes"):
+        low, high = (1, 200) if key == "max_resident_windows" else (1, 1440)
+        if isinstance(value, bool) or not isinstance(value, (int, str)):
+            raise ValueError(f"Setting {key!r} must be an integer ({low}..{high})")
+        try:
+            iv = int(value)
+        except ValueError as exc:
+            raise ValueError(f"Setting {key!r} must be an integer ({low}..{high})") from exc
+        if not low <= iv <= high:
+            raise ValueError(f"Setting {key!r} out of range ({low}..{high})")
+        return iv
+
     if key in ("bitbrowser_compat_port_enabled", "auto_clear_cache_on_stop", "default_auto_rotate_fingerprint",
                "high_density_mode", "auto_memory_trim", "open_workbench_tab", "separate_taskbar_icons",
-               "ai_default_silent", "ai_self_heal_enabled", "screencast_wake_enabled"):
+               "ai_default_silent", "ai_self_heal_enabled", "screencast_wake_enabled", "auto_hibernate_enabled"):
         return _coerce_bool(value, key)
 
     if key in ("download_proxy", "default_kernel_id"):

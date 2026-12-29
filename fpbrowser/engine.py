@@ -440,42 +440,84 @@ def build_launch_args(
     if profile.no_sandbox:
         put("--no-sandbox")
 
-    # Core C++ fingerprint switches
-    put(f"--fingerprint={profile.seed}")
-    if profile.seed.lower() not in ("host", "off", "false", "0", "disable", "disabled"):
-        put(f"--fingerprint-platform={profile.platform}")
-        if profile.anchor:
-            put(f"--fingerprint-anchor={profile.anchor}")
-        if profile.gpu_host:
-            put("--fingerprint-gpu-host")
-        if profile.gpu_vendor:
-            put(f"--fingerprint-gpu-vendor={profile.gpu_vendor}")
-        if profile.gpu_renderer:
-            put(f"--fingerprint-gpu-renderer={profile.gpu_renderer}")
-        if profile.hardware_concurrency is not None:
-            put(f"--fingerprint-hardware-concurrency={int(profile.hardware_concurrency)}")
-        if profile.device_memory is not None:
-            put(f"--fingerprint-device-memory={int(profile.device_memory)}")
-        if profile.screen_width is not None:
-            put(f"--fingerprint-screen-width={int(profile.screen_width)}")
-        if profile.screen_height is not None:
-            put(f"--fingerprint-screen-height={int(profile.screen_height)}")
+    # Core C++ fingerprint switches (supports both AliasMode Chromium 159 and Moltskin 159 kernels)
+    is_moltskin = resolved_kernel_id.lower().startswith("moltskin")
+    is_android = (profile.platform or "").strip().lower() == "android"
 
-    if profile.noise:
-        put("--fingerprint-noise")
-    if locale:
-        put(f"--fingerprint-locale={expand_accept_languages(locale)}")
-    if tz:
-        put(f"--fingerprint-timezone={tz}")
-    if webrtc_ip:
-        put(f"--fingerprint-webrtc-ip={webrtc_ip}")
-    if profile.webrtc_udp in ("direct", "block"):
-        put(f"--fingerprint-webrtc-udp={profile.webrtc_udp}")
-    elif proxy_norm:
-        # Block non-proxied WebRTC STUN UDP whenever a proxy is active to prevent real-IP/UDP leaks
-        put("--fingerprint-webrtc-udp=block")
-    if profile.geolocation:
-        put(f"--fingerprint-geolocation={profile.geolocation}")
+    if is_moltskin:
+        put(f"--moltskin-seed={profile.seed}")
+        if profile.seed.lower() not in ("host", "off", "false", "0", "disable", "disabled"):
+            put(f"--moltskin-platform={profile.platform}")
+            if profile.gpu_vendor:
+                put(f"--moltskin-gpu-vendor={profile.gpu_vendor}")
+            if profile.gpu_renderer:
+                put(f"--moltskin-gpu-renderer={profile.gpu_renderer}")
+            if profile.hardware_concurrency is not None:
+                put(f"--moltskin-hardware-concurrency={int(profile.hardware_concurrency)}")
+            if profile.device_memory is not None:
+                put(f"--moltskin-device-memory={int(profile.device_memory)}")
+            if profile.screen_width is not None and profile.screen_height is not None:
+                put(f"--moltskin-screen={int(profile.screen_width)}x{int(profile.screen_height)}")
+        if profile.noise:
+            put("--moltskin-noise")
+        if locale:
+            put(f"--moltskin-locale={expand_accept_languages(locale)}")
+        if tz:
+            put(f"--moltskin-timezone={tz}")
+        if webrtc_ip:
+            put(f"--moltskin-webrtc-ip={webrtc_ip}")
+        if profile.webrtc_udp in ("direct", "block"):
+            put(f"--moltskin-webrtc-policy={profile.webrtc_udp}")
+        elif proxy_norm:
+            put("--moltskin-webrtc-policy=block")
+        if profile.geolocation:
+            put(f"--moltskin-geolocation={profile.geolocation}")
+    else:
+        put(f"--fingerprint={profile.seed}")
+        if profile.seed.lower() not in ("host", "off", "false", "0", "disable", "disabled"):
+            # AliasMode C++ catalogue provides desktop personas; map android to linux + mobile Chrome 159 UA/touch.
+            eff_platform = "linux" if is_android else profile.platform
+            put(f"--fingerprint-platform={eff_platform}")
+            if is_android:
+                put(
+                    "--user-agent=Mozilla/5.0 (Linux; Android 14; Pixel 8) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36"
+                )
+                put("--touch-events=enabled")
+            if profile.anchor:
+                put(f"--fingerprint-anchor={profile.anchor}")
+            if profile.gpu_host:
+                put("--fingerprint-gpu-host")
+            if profile.gpu_vendor:
+                put(f"--fingerprint-gpu-vendor={profile.gpu_vendor}")
+            if profile.gpu_renderer:
+                put(f"--fingerprint-gpu-renderer={profile.gpu_renderer}")
+            if profile.hardware_concurrency is not None:
+                put(f"--fingerprint-hardware-concurrency={int(profile.hardware_concurrency)}")
+            if profile.device_memory is not None:
+                put(f"--fingerprint-device-memory={int(profile.device_memory)}")
+            eff_sw = profile.screen_width if profile.screen_width is not None else (412 if is_android else None)
+            eff_sh = profile.screen_height if profile.screen_height is not None else (915 if is_android else None)
+            if eff_sw is not None:
+                put(f"--fingerprint-screen-width={int(eff_sw)}")
+            if eff_sh is not None:
+                put(f"--fingerprint-screen-height={int(eff_sh)}")
+
+        if profile.noise:
+            put("--fingerprint-noise")
+        if locale:
+            put(f"--fingerprint-locale={expand_accept_languages(locale)}")
+        if tz:
+            put(f"--fingerprint-timezone={tz}")
+        if webrtc_ip:
+            put(f"--fingerprint-webrtc-ip={webrtc_ip}")
+        if profile.webrtc_udp in ("direct", "block"):
+            put(f"--fingerprint-webrtc-udp={profile.webrtc_udp}")
+        elif proxy_norm:
+            # Block non-proxied WebRTC STUN UDP whenever a proxy is active to prevent real-IP/UDP leaks
+            put("--fingerprint-webrtc-udp=block")
+        if profile.geolocation:
+            put(f"--fingerprint-geolocation={profile.geolocation}")
 
     if proxy_norm:
         put(f"--proxy-server={proxy_norm}")
@@ -502,6 +544,8 @@ def build_launch_args(
 
     if profile.window_size:
         put(f"--window-size={profile.window_size}")
+    elif is_android and not use_headless:
+        put("--window-size=412,915")
 
     merged_exts = _merge_extension_paths(
         profile,

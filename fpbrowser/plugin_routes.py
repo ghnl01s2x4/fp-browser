@@ -23,6 +23,7 @@ DEFAULT_PLUGIN_MODULES: tuple[str, ...] = (
     "fpbrowser.routes_studio",
     "fpbrowser.routes_ai",
     "fpbrowser.routes_commerce",
+    "fpbrowser.routes_hibernation",
     "fpbrowser.compat_bitbrowser",
 )
 

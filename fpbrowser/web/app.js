@@ -63,6 +63,7 @@ const state = {
   compatTab: "playwright",
   kernels: [],
   defaultKernelId: "chrome-159",
+  hibernation: { hibernatedById: new Map(), flagsById: new Map() },
   installProgress: { status: "idle", percent: 0, message: "" },
   settings: {
     max_concurrent_launches: 6,
@@ -574,6 +575,7 @@ function fetchInventory() {
     safeApi("/bookmarks", { bookmarks: state.bookmarks }),
     safeApi("/kernels", null),
     safeApi("/settings", null),
+    safeApi("/hibernation/status", null),
   ]);
 }
 
@@ -646,13 +648,21 @@ async function refreshAll({ silent = false, background = silent } = {}) {
     if (generation !== refreshGeneration || (background && uiHidden())) return;
     skippedInventoryTicks = fresh ? 0 : skippedInventoryTicks + 1;
     if (fresh) {
-      const [groupsRes, confRes, pxRes, clashN, extRes, bmRes, kernelsRes, settingsRes] = fresh;
+      const [groupsRes, confRes, pxRes, clashN, extRes, bmRes, kernelsRes, settingsRes, hibRes] = fresh;
       state.groups = groupsRes?.groups || [];
       state.conflicts = confRes?.conflicts || [];
       state.proxies = pxRes.proxies || [];
       state.clashNodes = clashN?.nodes || [];
       state.extensions = extRes?.extensions || [];
       state.bookmarks = bmRes?.bookmarks || bmRes?.templates || [];
+      if (hibRes?.ok) {
+        state.hibernation.hibernatedById = new Map(
+          (hibRes.hibernated_profiles || []).map((h) => [String(h.profile_id), h])
+        );
+        state.hibernation.flagsById = new Map(
+          Object.entries(hibRes.runtime_flags || {}).map(([k, v]) => [String(k), v])
+        );
+      }
       if (kernelsRes) {
         state.kernels = kernelsRes.kernels || [];
         state.defaultKernelId = kernelsRes.default_kernel_id || "chrome-159";
@@ -1677,7 +1687,15 @@ function renderProfiles() {
 
   const rows = state.profiles.map((p) => {
     const proxyHtml = renderProfileProxy(p, byProfile.get(p.id) || [], sharing);
-    let statusHtml = `<span class="run-status"><i class="status-dot off"></i>已停止</span>`;
+    const hibRec = state.hibernation.hibernatedById.get(p.id);
+    const rFlags = state.hibernation.flagsById.get(p.id) || {};
+    const flagBadges = [
+      rFlags.pinned_resident ? '<span class="pill" title="已锁定常驻，自动休眠豁免">常驻</span>' : "",
+      rFlags.bound_exit_ip ? `<span class="pill pill-green" title="固定出口漂移锁：${esc(rFlags.bound_exit_ip)}">锁IP</span>` : "",
+    ].filter(Boolean).join("");
+    let statusHtml = hibRec
+      ? `<span class="pill pill-accent" title="已快照保存 ${esc(hibRec.tab_count || 0)} 个网页标签，当前占用 0 MB 内存">已休眠 · ${esc(hibRec.tab_count || 0)} 标签</span>`
+      : `<span class="run-status"><i class="status-dot off"></i>已停止</span>`;
     if (p.running) {
       statusHtml = `${windowStatus(p, true)}
         <span class="cell-sub profile-memory"></span>`;
@@ -1718,19 +1736,24 @@ function renderProfiles() {
           <button class="quick-remark" data-id="${esc(p.id)}" aria-label="编辑 ${esc(p.name)} 的备注"><span class="clip"></span>${icon("pencil")}</button>
         </td>
         <td class="col-fingerprint">${renderFingerprint(p)}</td>
-        <td class="col-status">${statusHtml}${healthBadge(p)}</td>
+        <td class="col-status">${statusHtml}${flagBadges}${healthBadge(p)}</td>
         <td class="col-actions">
           <div class="actions-cell">
             ${p.running ? windowButtons(p) : `
-              <button class="btn btn-primary btn-xs btn-open-profile" data-act="start" data-id="${esc(p.id)}">打开</button>
+              ${hibRec
+                ? `<button class="btn btn-primary btn-xs btn-open-profile" data-act="wake" data-id="${esc(p.id)}">唤醒</button>`
+                : `<button class="btn btn-primary btn-xs btn-open-profile" data-act="start" data-id="${esc(p.id)}">打开</button>`}
               <button class="btn btn-ghost btn-xs" data-act="edit" data-id="${esc(p.id)}">编辑</button>`}
             <button class="btn btn-ghost btn-xs" data-more aria-label="更多操作" aria-expanded="false">${icon("more")}</button>
             <div class="profile-more" popover>
             ${p.running ? `
               ${p.runtime?.headless ? "" : `<button class="btn btn-ghost btn-xs" data-act="focus" data-id="${esc(p.id)}">定位窗口</button>`}
+              <button class="btn btn-ghost btn-xs" data-act="hibernate" data-id="${esc(p.id)}">休眠换出（保留标签）</button>
               <button class="btn btn-ghost btn-xs" data-act="edit" data-id="${esc(p.id)}">编辑</button>
               <button class="btn btn-ghost btn-xs" data-act="debug" data-id="${esc(p.id)}">监视</button>` : `
               <button class="btn btn-ghost btn-xs" data-act="start-silent" data-id="${esc(p.id)}">${icon("moon")} 静默打开（后台运行）</button>`}
+            <button class="btn btn-ghost btn-xs" data-act="preflight" data-id="${esc(p.id)}">防关联与出口体检</button>
+            <button class="btn btn-ghost btn-xs" data-act="pin-resident" data-id="${esc(p.id)}">${rFlags.pinned_resident ? "取消常驻锁定" : "设为常驻不休眠"}</button>
             <button class="btn btn-ghost btn-xs" data-act="self-check" data-id="${esc(p.id)}" title="检查当前控制台兼容性，不启动环境">${icon("find")} 自检</button>
             <button class="btn btn-ghost btn-xs" data-act="folder" data-id="${esc(p.id)}" title="打开环境数据目录">${icon("group")} 目录</button>
             ${p.has_email_api || p.email_api_url ? `<button class="btn btn-ghost btn-xs" data-act="fetch-otp" data-id="${esc(p.id)}">${icon("copy")} 复制邮箱验证码</button>` : ""}
@@ -2625,6 +2648,12 @@ function renderSettings() {
   if (!dirtySettings.has(wakeEl)) wakeEl.checked = s.screencast_wake_enabled ?? true;
   const dwmEl = $("#set-dwm-guard-mb");
   if (!dirtySettings.has(dwmEl) && document.activeElement !== dwmEl) dwmEl.value = s.dwm_guard_mb ?? 900;
+  const autoHibEl = $("#set-auto-hibernate");
+  if (autoHibEl && !dirtySettings.has(autoHibEl)) autoHibEl.checked = Boolean(s.auto_hibernate_enabled);
+  const maxResEl = $("#set-max-resident-windows");
+  if (maxResEl && !dirtySettings.has(maxResEl) && document.activeElement !== maxResEl) maxResEl.value = s.max_resident_windows ?? 12;
+  const idleHibEl = $("#set-idle-hibernate-min");
+  if (idleHibEl && !dirtySettings.has(idleHibEl) && document.activeElement !== idleHibEl) idleHibEl.value = s.idle_hibernate_minutes ?? 30;
   const bitEnEl = $("#set-bit-enabled");
   if (bitEnEl && !dirtySettings.has(bitEnEl)) bitEnEl.checked = Boolean(s.bitbrowser_compat_port_enabled);
 
@@ -3633,6 +3662,7 @@ function loadAiToStudio() {
 const commerce = {
   offset: 0, limit: 100, revision: 0, drafts: new Map(), itemsById: new Map(), ready: false,
   xstage: "radar", viralNotes: [], xhsDrafts: [], activeDraftId: "", funnelRows: [], replyLogs: [],
+  warmupPlans: [],
 };
 
 function selectXhsStage(stage) {
@@ -3650,6 +3680,7 @@ function selectXhsStage(stage) {
   if (stage === "studio") return loadXhsDrafts();
   if (stage === "funnel") return loadXhsFunnel();
   if (stage === "inbound") return loadXhsInboundLogs();
+  if (stage === "warmup") return loadXhsWarmup();
 }
 
 function selectAiTab(name) {
@@ -3680,6 +3711,8 @@ function renderCommerceProfiles() {
   const firstSelected = ids.size === 1 ? [...ids][0] : "";
   studioOptions($("#xhs-draft-profile"), '<option value="">请选择要投递草稿的环境…</option>' + allOpts, $("#xhs-draft-profile").value || firstSelected);
   studioOptions($("#xhs-ib-profile"), '<option value="">默认全局台账</option>' + allOpts, $("#xhs-ib-profile").value || firstSelected);
+  studioOptions($("#xhs-pf-profile"), '<option value="">请选择要体检的环境…</option>' + allOpts, $("#xhs-pf-profile").value || firstSelected);
+  studioOptions($("#xhs-wp-profile"), '<option value="">请选择环境…</option>' + allOpts, $("#xhs-wp-profile").value || firstSelected);
 }
 
 function commerceUrl(raw) {
@@ -3808,6 +3841,8 @@ async function collectCommerce() {
     intent_keywords: $("#comm-keywords").value.split(/[,，\n]/).map(s => s.trim()).filter(Boolean),
     max_items_per_page: Math.min(page.valueAsNumber, daily.valueAsNumber), daily_limit: daily.valueAsNumber,
     ai_qualify: $("#comm-ai-qualify").checked, persona_id: $("#comm-persona-select").value,
+    prefer_passive_network: $("#comm-passive-net").checked,
+    enable_fallback: $("#comm-enable-fallback").checked,
     silent: false, auto_stop: false,
   } });
   const limited = result.throttled_profiles?.length || 0;
@@ -4150,6 +4185,75 @@ async function decideXhsInbound() {
   await loadXhsInboundLogs();
 }
 
+async function runXhsPreflight(lockCurrentIp = false) {
+  const pid = $("#xhs-pf-profile").value;
+  if (!pid) throw new Error("请先选择要体检的指纹环境");
+  const max_per_ip = Math.max(1, Math.min(20, Number($("#xhs-pf-max-ip").value) || 3));
+  const res = await workbenchApi(`/profiles/${encodeURIComponent(pid)}/preflight`, {
+    method: "POST",
+    body: { lock_current_ip: Boolean(lockCurrentIp), max_per_ip },
+  });
+  const r = res.report;
+  const pillCls = r.verdict === "safe" ? "pill-green" : r.verdict === "warn" ? "pill-amber" : "pill-red";
+  const label = r.verdict === "safe" ? "防关联通过" : r.verdict === "warn" ? "存在风险建议优化" : "高危阻断拦截";
+  const lockInfo = r.bound_exit_ip ? ` · 已锁定出口 ${esc(r.bound_exit_ip)}` : "";
+  $("#xhs-preflight-result").innerHTML =
+    `<span class="pill ${pillCls}">${label} · ${esc(r.score)} 分</span> ` +
+    `<span>#${esc(r.seq_no)} ${esc(r.profile_name)} · 同出口账号 ${esc(r.shared_ip_count)} 个${lockInfo}</span>` +
+    (r.recommendations?.length ? `<div class="cell-sub mt-6">整改建议：${esc(r.recommendations.join("；"))}</div>` : "");
+  $("#xhs-preflight-checks").innerHTML = (r.checks || []).map((c) => {
+    const cls = c.passed ? "pill-green" : c.severity === "critical" ? "pill-red" : "pill-amber";
+    return `<div class="panel-soft">
+      <div class="row-between"><strong>${esc(c.label)}</strong><span class="pill ${cls}">${c.passed ? "通过" : c.severity === "critical" ? "阻断" : "提醒"}</span></div>
+      <div class="cell-sub mt-6">${esc(c.detail)}</div>
+    </div>`;
+  }).join("");
+  if (lockCurrentIp) {
+    toast(r.bound_exit_ip ? `已锁定固定出口 IP：${r.bound_exit_ip}` : "当前尚未测得出口 IP，请先在代理池测速后再锁定", r.bound_exit_ip ? "ok" : "err");
+    await refreshAll();
+  }
+}
+
+async function loadXhsWarmup() {
+  const res = await commerceApi("/commerce/xhs/warmup/plans");
+  commerce.warmupPlans = res.plans || [];
+  $("#xhs-wp-empty").classList.toggle("hidden", commerce.warmupPlans.length > 0);
+  const byId = new Map(state.allProfilesCache.map((p) => [p.id, p]));
+  $("#xhs-wp-tbody").innerHTML = commerce.warmupPlans.map((w) => {
+    const p = byId.get(w.profile_id);
+    const pLabel = p ? `#${p.seq_no} ${p.name}` : w.profile_id;
+    const coldBadge = w.in_cold_start
+      ? `<span class="pill pill-amber">冷启动保护期 · 暂缓发帖</span>`
+      : w.status === "completed"
+        ? `<span class="pill pill-green">养号达标 · 已解锁发稿</span>`
+        : `<span class="pill pill-accent">标签强化期</span>`;
+    return `<tr data-wpid="${esc(w.id)}">
+      <td><strong>${esc(pLabel)}</strong><div class="cell-sub">${esc(w.playbook_name)}</div></td>
+      <td><strong>第 ${esc(w.current_day)} / ${esc(w.total_days)} 天</strong> · 已跑 ${esc(w.slices_completed)} 片<div class="mt-6">${coldBadge}</div></td>
+      <td><span class="pill pill-green">信任分 ${esc(w.trust_score)} / 100</span></td>
+      <td><div class="cell-sub">${esc((w.niche_keywords || []).join("、") || "推荐发现流")}</div>
+        <div class="comm-snippet">${esc(w.last_summary || w.stage_guide)}</div></td>
+      <td><div class="comm-actions">
+        <button class="btn btn-primary btn-xs" data-wpact="slice">执行时间片并休眠</button>
+        <button class="btn btn-ghost btn-xs" data-wpact="delete">删除</button>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+async function createXhsWarmupPlan() {
+  const profile_id = $("#xhs-wp-profile").value;
+  if (!profile_id) throw new Error("请选择要绑定养号计划的指纹环境");
+  const playbook_id = $("#xhs-wp-playbook").value;
+  const niche_keywords = $("#xhs-wp-keywords").value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+  await commerceApi("/commerce/xhs/warmup/plans", {
+    method: "POST",
+    body: { profile_id, playbook_id, niche_keywords },
+  });
+  toast("阶梯养号计划已创建");
+  await loadXhsWarmup();
+}
+
 function initCommerce() {
   const tabs = $$("#ai-sub-tabs [data-aitab]");
   tabs.forEach((tab, i) => {
@@ -4250,6 +4354,37 @@ function initCommerce() {
   $("#xhs-ib-tbody").addEventListener("click", e => {
     const btn = e.target.closest("[data-ibcopy]");
     if (btn) copyText(btn.dataset.ibcopy, "合规回复草稿已复制");
+  });
+
+  // XHS Stage 6: Preflight Gate & Escalating Warmup
+  onBusyClick("#btn-xhs-preflight-run", () => runXhsPreflight(false));
+  onBusyClick("#btn-xhs-preflight-lock", () => runXhsPreflight(true));
+  onBusyClick("#btn-xhs-wp-refresh", loadXhsWarmup);
+  onBusyClick("#btn-xhs-wp-create", createXhsWarmupPlan);
+  $("#xhs-wp-tbody").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-wpact]");
+    if (!btn) return;
+    const id = btn.closest("tr").dataset.wpid;
+    if (btn.dataset.wpact === "slice") {
+      return runBusy(btn, async () => {
+        const res = await commerceApi(`/commerce/xhs/warmup/plans/${encodeURIComponent(id)}/run-slice`, {
+          method: "POST",
+          body: { silent: true, hibernate_after: true, dwell_rounds: 2 },
+        });
+        toast(res.slice_status === "completed_slice"
+          ? `养号时间片完成，信任分提升至 ${res.plan.trust_score} 分${res.hibernated_after ? "（已自动休眠换出）" : ""}`
+          : `养号已安全暂停：${res.plan.last_summary}`, res.slice_status === "completed_slice" ? "ok" : "err");
+        await loadXhsWarmup();
+        await refreshAll();
+      }, `warmup:${id}`);
+    }
+    if (btn.dataset.wpact === "delete") {
+      return runBusy(btn, async () => {
+        await commerceApi(`/commerce/xhs/warmup/plans/${encodeURIComponent(id)}`, { method: "DELETE" });
+        toast("已删除养号计划");
+        await loadXhsWarmup();
+      }, `warmup:${id}`);
+    }
   });
 }
 
@@ -5087,6 +5222,16 @@ function initEvents() {
     toast(`已回收后台窗口内存：释放 ${res.freed_ws_mb} MB（跳过活跃窗口 ${res.skipped_active} 个）`);
     await refreshAll();
   });
+  onBusyClick("#btn-hibernate-reclaim", async () => {
+    const res = await workbenchApi("/hibernation/reclaim", {
+      method: "POST",
+      body: { max_resident: 1, idle_minutes: 0.2, force_over_cap: true },
+    });
+    toast(res.hibernated_count > 0
+      ? `已休眠换出 ${res.hibernated_count} 个闲置窗口，释放 ${res.freed_rss_mb} MB 物理内存（标签快照已保存）`
+      : `当前无满足条件的闲置窗口可休眠（受保护活跃窗口 ${res.protected?.length || 0} 个）`);
+    await refreshAll();
+  });
   onBusyClick("#btn-stop-all", async () => {
     if (!confirm("关闭全部运行中的浏览器窗口？")) return;
     try {
@@ -5247,6 +5392,31 @@ function initEvents() {
         if (act === "start") btn.textContent = "启动中...";
         const info = await startProfile(id, act === "start-silent");
         notifyLaunch(info, "环境已启动");
+      } else if (act === "wake") {
+        btn.textContent = "唤醒中...";
+        const info = await workbenchApi(`/profiles/${encodeURIComponent(id)}/wake`, { method: "POST", body: { silent: false } });
+        notifyLaunch(info, `环境已唤醒，恢复 ${(info.restored_tabs || []).length} 个保存标签`);
+      } else if (act === "hibernate") {
+        const res = await workbenchApi(`/profiles/${encodeURIComponent(id)}/hibernate`, { method: "POST", body: { reason: "manual" } });
+        if (res.hibernated) {
+          toast(`已休眠并保存 ${res.record?.tab_count || 0} 个网页标签（释放 ${res.freed_rss_mb || 0} MB）`);
+        } else {
+          toast(`当前窗口处于活跃保护状态 (${res.protected_reason || res.reason || "protected"})`, "err");
+        }
+      } else if (act === "pin-resident") {
+        const cur = Boolean(state.hibernation.flagsById.get(id)?.pinned_resident);
+        await workbenchApi(`/profiles/${encodeURIComponent(id)}/runtime-flags`, {
+          method: "POST",
+          body: { pinned_resident: !cur },
+        });
+        toast(!cur ? "已设为常驻窗口（自动休眠豁免）" : "已取消常驻锁定");
+      } else if (act === "preflight") {
+        switchView("ai");
+        await selectAiTab("commerce");
+        await selectXhsStage("warmup");
+        $("#xhs-pf-profile").value = id;
+        await runXhsPreflight(false);
+        return;
       } else if (act === "show-win" || act === "hide-win") {
         await setWindowVisibility(act === "show-win", id);
       } else if (act === "stop") {
@@ -6557,6 +6727,9 @@ function initEvents() {
       separate_taskbar_icons: $("#set-separate-taskbar-icons").checked,
       open_workbench_tab: $("#set-open-workbench-tab").checked,
       bitbrowser_compat_port_enabled: $("#set-bit-enabled").checked,
+      auto_hibernate_enabled: Boolean($("#set-auto-hibernate")?.checked),
+      max_resident_windows: Math.max(1, Math.min(200, Number($("#set-max-resident-windows")?.value) || 12)),
+      idle_hibernate_minutes: Math.max(1, Math.min(1440, Number($("#set-idle-hibernate-min")?.value) || 30)),
     };
     try {
       const res = await api("/settings", { method: "PATCH", body });
@@ -6567,6 +6740,13 @@ function initEvents() {
     } catch (err) { toast(err.message, "err"); }
   });
   onBusyClick("#btn-install-mihomo-settings", () => triggerEngineInstall("mihomo"));
+  onBusyClick("#btn-add-moltskin-preset", async () => {
+    const res = await workbenchApi("/kernels/presets/moltskin-159/register", { method: "POST", body: {} });
+    toast(res.already_registered
+      ? "Moltskin 159 内核预设已在列表中，点击右侧「下载安装」即可拉取"
+      : "已导入 Moltskin Chromium 159 (V8 Stealth) 预设，点击「下载安装」即可校验拉取");
+    await refreshAll();
+  });
   $("#btn-register-kernel").addEventListener("click", () => {
     $("#kr-id").value = ""; $("#kr-name").value = ""; $("#kr-version").value = ""; $("#kr-path").value = "";
     openModal("modal-kernel-register");

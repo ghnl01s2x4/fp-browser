@@ -56,6 +56,40 @@ BUILTIN_KERNELS: dict[str, BuiltinKernelSpec] = {
     ),
 }
 
+# Optional one-click open-source anti-detect Chromium preset catalog (SHA-256 verified per platform).
+# Kept separate from BUILTIN_KERNELS so default installation remains lightweight until registered.
+MOLTSKIN_RELEASE_BASE = "https://github.com/yushui2022/Moltskin-Browser/releases/download/kernel-159.0.8154.113-v120"
+OPTIONAL_KERNEL_PRESETS: dict[str, dict[str, Any]] = {
+    "moltskin-159": {
+        "id": "moltskin-159",
+        "name": "Moltskin Chromium 159 (V8 Stealth v120)",
+        "version": "159.0.8154.113",
+        "description": "C++ 深度反检测 Chromium 159 内核（原生桌面 + Android 移动端指纹与 V8 零注入隔离）",
+        "assets": {
+            ("Windows", "AMD64"): (
+                f"{MOLTSKIN_RELEASE_BASE}/Moltskin-Kernel-159.0.8154.113-win-x64.zip",
+                "18ca60b624756e1455c66652b6c91a06a709815c010d42b8b8d24e5cba412014",
+            ),
+            ("Windows", "x86_64"): (
+                f"{MOLTSKIN_RELEASE_BASE}/Moltskin-Kernel-159.0.8154.113-win-x64.zip",
+                "18ca60b624756e1455c66652b6c91a06a709815c010d42b8b8d24e5cba412014",
+            ),
+            ("Darwin", "arm64"): (
+                f"{MOLTSKIN_RELEASE_BASE}/Moltskin-Kernel-159.0.8154.113-macos-arm64.zip",
+                "f1e6b329172753cf7e592fd720340f08b90e4710bf83a4706e1bb12d543fb375",
+            ),
+            ("Darwin", "x86_64"): (
+                f"{MOLTSKIN_RELEASE_BASE}/Moltskin-Kernel-159.0.8154.113-macos-x64.zip",
+                "f0e81e3f23e2116ecbd00fd3d796f989cc06e7992104e8e38fd8488c1e4a051b",
+            ),
+            ("Linux", "x86_64"): (
+                f"{MOLTSKIN_RELEASE_BASE}/Moltskin-Kernel-159.0.8154.113-linux-x64.zip",
+                "e341dcbb53194e456e1808280037b02764f1d3866f0c1bb58569ed6783d0795f",
+            ),
+        },
+    },
+}
+
 
 def _find_binary_in_dir(kernel_dir: Path) -> Path | None:
     """Locate a Chromium executable inside ``engine/<kernel_id>/``."""
@@ -319,6 +353,46 @@ class KernelManager:
         result = self.get_kernel(kid)
         assert result is not None
         return result
+
+    def list_kernel_presets(self) -> list[dict[str, Any]]:
+        """Return optional one-click downloadable open-source anti-detect kernels for current host OS."""
+        key = (platform.system(), platform.machine())
+        registered = {k["id"]: k for k in self.list_kernels()}
+        out: list[dict[str, Any]] = []
+        for pid, spec in OPTIONAL_KERNEL_PRESETS.items():
+            asset_pair = spec["assets"].get(key)
+            existing = registered.get(pid)
+            out.append({
+                "id": pid,
+                "name": spec["name"],
+                "version": spec["version"],
+                "description": spec.get("description", ""),
+                "supported_on_host": asset_pair is not None,
+                "download_url": asset_pair[0] if asset_pair else None,
+                "expected_sha256": asset_pair[1] if asset_pair else None,
+                "registered": existing is not None,
+                "installed": bool(existing and existing.get("installed")),
+            })
+        return out
+
+    def register_preset_kernel(self, preset_id: str) -> dict[str, Any]:
+        """Register an optional verified kernel preset (e.g. `moltskin-159`) for download."""
+        pid = (preset_id or "").strip()
+        spec = OPTIONAL_KERNEL_PRESETS.get(pid)
+        if spec is None:
+            raise KeyError(f"Kernel preset {pid!r} not found")
+        key = (platform.system(), platform.machine())
+        asset_pair = spec["assets"].get(key)
+        if asset_pair is None:
+            raise ValueError(f"Kernel preset {pid!r} does not have a binary for {key[0]} {key[1]}")
+        dl_url, sha = asset_pair
+        return self.register_kernel(
+            kernel_id=pid,
+            name=spec["name"],
+            version=spec["version"],
+            download_url=dl_url,
+            expected_sha256=sha,
+        )
 
     def delete_kernel(self, kernel_id: str, *, remove_files: bool = True) -> dict[str, Any]:
         """Delete a custom kernel registration, or clean files only for built-in kernels."""

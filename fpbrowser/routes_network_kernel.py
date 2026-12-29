@@ -179,6 +179,27 @@ async def handle_install_progress(request: web.Request) -> web.Response:
     return web.json_response(km.progress.snapshot())
 
 
+async def handle_list_kernel_presets(request: web.Request) -> web.Response:
+    km = _get_kernel_manager(request.app)
+    return web.json_response({"ok": True, "presets": km.list_kernel_presets()})
+
+
+async def handle_register_kernel_preset(request: web.Request) -> web.Response:
+    km = _get_kernel_manager(request.app)
+    preset_id = request.match_info["id"]
+    try:
+        entry = km.register_preset_kernel(preset_id)
+    except KeyError as exc:
+        return web.json_response({"ok": False, "error": str(exc).strip("'")}, status=404)
+    except ValueError as exc:
+        # Already registered is idempotent
+        existing = km.get_kernel(preset_id)
+        if existing is not None:
+            return web.json_response({"ok": True, "kernel": existing, "already_registered": True})
+        return web.json_response({"ok": False, "error": str(exc)}, status=400)
+    return web.json_response({"ok": True, "kernel": entry}, status=201)
+
+
 async def handle_install_kernel(request: web.Request) -> web.Response:
     km = _get_kernel_manager(request.app)
     try:
@@ -444,6 +465,8 @@ def register_routes(app: web.Application) -> None:
 
     # Static routes before parameterized routes
     app.router.add_get("/kernels", handle_list_kernels)
+    app.router.add_get("/kernels/presets", handle_list_kernel_presets)
+    app.router.add_post("/kernels/presets/{id}/register", handle_register_kernel_preset)
     app.router.add_get("/kernels/install-progress", handle_install_progress)
     app.router.add_post("/kernels/register", handle_register_kernel)
     app.router.add_post("/kernels/default", handle_set_default_kernel)
